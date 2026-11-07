@@ -1,0 +1,9 @@
+# Obsidian
+
+.obsidian/
+
+# Directorios de compilación
+build/
+**/build/
+CMakeFiles/
+CMakeCache.txt
