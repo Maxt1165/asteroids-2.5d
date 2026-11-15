@@ -38,4 +38,5 @@ cmake --build build/prueba-mallas
 
 Los comandos de ejecución corresponden a una compilación de configuración única en Linux. En Windows, los ejecutables tienen extensión `.exe`; algunos generadores los colocan en `Debug/` o `Release/`.
 
+
 Las compilaciones, los temporales y la configuración local de Obsidian se excluyen mediante `.gitignore`. Los archivos `.obj` de `pruebaMallas/obj/` son modelos 3D y sí forman parte del proyecto.
