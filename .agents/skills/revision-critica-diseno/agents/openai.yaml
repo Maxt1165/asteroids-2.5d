@@ -1,0 +1,5 @@
+interface:
+  display_name: "Revisión crítica de diseño"
+  short_description: "Cuestionar decisiones y comparar diseños viables"
+
+# Responsable: MaxAl | Agente: Codex | Modelo: GPT-6 | Fecha: 2026-11-05 01:04:19-05:00
