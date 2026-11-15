@@ -3,7 +3,7 @@
 #include <iostream>
 #include <string>
 
-#include "structs.hpp"
+#include "geometria.hpp"
 
 // Exporta una Mesh a formato OBJ (posiciones, normales, UVs y caras).
 // Los indices de la malla se interpretan como triangulos.
@@ -58,6 +58,31 @@ static bool exportObj(const Mesh& mesh, const std::string& filePath) {
     return true;
 }
 
+
+Mesh crearPiramideParcial() {
+    Mesh malla;
+
+    const Vec3 A{-1, -1, 0};
+    const Vec3 B{ 1, -1, 0};
+    const Vec3 C{ 1,  1, 0};
+    const Vec3 D{-1,  1, 0};
+    const Vec3 cima{0, 0, 2};
+
+    // Base: orden horario visto desde arriba para apuntar hacia -Z.
+    agregarTriangulo(malla, A, C, B);
+    agregarTriangulo(malla, A, D, C);
+
+    // Caras laterales con normales hacia el exterior.
+    agregarTriangulo(malla, A, B, cima);  // Frontal
+    agregarTriangulo(malla, B, C, cima);  // Derecha
+    agregarTriangulo(malla, C, D, cima);  // Posterior
+    agregarTriangulo(malla, D, A, cima);  // Izquierda
+
+    return malla;
+}
+
+
+
 int main(int argc, char** argv) {
     // Vertices creados a mano: posicion, normal y coordenadas UV.
     // Cara frontal (+Z)
@@ -107,9 +132,9 @@ int main(int argc, char** argv) {
         20, 21, 22,  20, 22, 23,
     };
 
-    Mesh mesh;
-    mesh.vertices = vertices;
-    mesh.indices = indices;
+    Mesh mesh = crearPiramideParcial();
+    //mesh.vertices = vertices;
+    //mesh.indices = indices;
 
     const std::string outputPath = (argc > 1) ? argv[1] : "MallaManual.obj";
 

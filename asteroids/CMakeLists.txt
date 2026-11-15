@@ -1,26 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(GPC)
+project(Asteroids LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_executable(asteroids main.cpp)
+target_compile_features(asteroids PRIVATE cxx_std_20)
+set_target_properties(asteroids PROPERTIES CXX_EXTENSIONS OFF)
 
-add_subdirectory(raylib)
-
-add_executable(GPC 
-    src/main.cpp
-    src/bresenham.cpp
-    src/circulo.cpp
-    src/dda.cpp
-    src/elipse.cpp
-    src/floodFill.cpp 
-    src/scanLine.cpp  
-)
-
-if(MINGW)
-    target_link_options(GPC PRIVATE
-        -static-libgcc
-        -static-libstdc++
-    )
-endif()
-target_link_libraries(GPC PRIVATE raylib)
+add_subdirectory(pruebaMallas)
