@@ -2,13 +2,13 @@
 
 ## Aclaraciones generales
 
-La planificación técnica y las convenciones compartidas se rigen por [[GDD]], [[Decisiones de diseño|Decisiones de diseño]] y [[Contratos|Contratos]].
+La planificación técnica y las convenciones compartidas se rigen por [[GDD by MaxAl]], [[Decisiones de diseño by MaxAl|Decisiones de diseño]] y [[Contratos by MaxAl|Contratos]].
 
 ### Checklist de arranque
 
 - [x] Definir en GitHub la estructura de carpetas del repositorio (`asteroids/src/core`, `asteroids/src/math`, `asteroids/src/render`, `asteroids/src/geometry`, `asteroids/src/systems`, `asteroids/assets/`, `docs/`).
 - [x] Acordar las cabeceras base (`Vec3`, `Mat4`, `Mesh`, `Framebuffer`) para que los 5 prototipos compilen con los mismos tipos.
-- [ ] Completar la sección **3.4 (Algoritmo de asteroides)** de [[GDD]] con los apuntes pendientes.
+- [ ] Completar la sección **3.4 (Algoritmo de asteroides)** de [[GDD by MaxAl]] con los apuntes pendientes.
 
 ## Tareas por integrante
 

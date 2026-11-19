@@ -2,12 +2,12 @@
 
 - [[Tablón de tareas by MaxAl|Tablón de tareas]]
 - [[Instrucciones para el equipo by MaxAl|Instrucciones para el equipo]]
-- [[GDD]]
+- [[GDD by MaxAl]]
 
 ## Diseño
 
-- [[Decisiones de diseño|Decisiones de diseño]]
-- [[Contratos|Contratos]]
+- [[Decisiones de diseño by MaxAl|Decisiones de diseño]]
+- [[Contratos by MaxAl|Contratos]]
 
 ## Documentación por tareas
 

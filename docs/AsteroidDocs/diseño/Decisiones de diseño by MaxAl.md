@@ -1,6 +1,6 @@
 # Decisiones de diseño
 
-Registro de las decisiones arquitectónicas y convenciones técnicas aprobadas para el motor gráfico propio de **Asteroids 2.5D**. Los tipos y reglas concretas derivadas de estas decisiones se especifican en [[Contratos|Contratos]] y complementan el [[GDD]].
+Registro de las decisiones arquitectónicas y convenciones técnicas aprobadas para el motor gráfico propio de **Asteroids 2.5D**. Los tipos y reglas concretas derivadas de estas decisiones se especifican en [[Contratos by MaxAl|Contratos]] y complementan el [[GDD by MaxAl]].
 
 ## 1. Estructura del repositorio
 

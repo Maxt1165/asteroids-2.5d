@@ -1,6 +1,6 @@
 # Contratos técnicos base
 
-Estándares de datos, cabeceras compartidas e invariantes entre módulos del motor **Asteroids 2.5D**. La justificación de cada elección se detalla en [[Decisiones de diseño|Decisiones de diseño]].
+Estándares de datos, cabeceras compartidas e invariantes entre módulos del motor **Asteroids 2.5D**. La justificación de cada elección se detalla en [[Decisiones de diseño by MaxAl|Decisiones de diseño]].
 
 ## 1. Convenciones globales
 

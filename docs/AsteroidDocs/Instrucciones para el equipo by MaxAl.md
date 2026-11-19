@@ -5,12 +5,12 @@
 - Tarea hecha no significa completada; todo aporte queda sujeto a observaciones, pruebas y revisión.
 - Mantener la misma terminología en el código, la bóveda y los documentos de diseño.
 - No modificar texto, código o archivos ajenos sin autorización de la persona dueña del mismo (ni para corregir ortografía).
-- Respetar los límites técnicos de [[GDD]]: los algoritmos de transformaciones, proyección, rasterización, Z-Buffer, iluminación y geometría son propios en C++20; Raylib se usa únicamente en `asteroids/src/core/` para ventana, entrada y volcado del *framebuffer*.
+- Respetar los límites técnicos de [[GDD by MaxAl]]: los algoritmos de transformaciones, proyección, rasterización, Z-Buffer, iluminación y geometría son propios en C++20; Raylib se usa únicamente en `asteroids/src/core/` para ventana, entrada y volcado del *framebuffer*.
 
 ## Repartición y seguimiento de tareas
 
 - Consultar las tareas asignadas y los entregables por integrante en [[Tablón de tareas by MaxAl|Tablón de tareas]].
-- Antes de implementar código de un módulo (`asteroids/src/core/`, `math/`, `render/`, `geometry/`, `systems/`), revisar las convenciones y estructuras compartidas en [[diseño/Decisiones de diseño|Decisiones de diseño]] y [[diseño/Contratos|Contratos]].
+- Antes de implementar código de un módulo (`asteroids/src/core/`, `math/`, `render/`, `geometry/`, `systems/`), revisar las convenciones y estructuras compartidas en [[Decisiones de diseño by MaxAl|Decisiones de diseño by MaxAl]] y [[Contratos by MaxAl|Contratos by MaxAl]].
 - No acumular pendientes ni asumir convenciones no acordadas; resolver dudas con el equipo antes de avanzar en puntos compartidos.
 
 ## Revisión y finalización
@@ -52,7 +52,7 @@ git checkout -b nombreDeTuNuevaRama
 ```
 
 ### Para recordar
-- Trabajar siempre en una rama propia (salvo autorización explícita para trabajar en `main`).
+- Trabajar siempre en una rama propia local.
 - Ante conflictos, priorizar los cambios de `main` y reintegrar el trabajo local sin descartarlo silenciosamente.
 - **No** publicar ramas locales en el remoto; `origin` mantiene únicamente `main`.
 - Para consultar en qué rama estás, usar `git status` o `git branch`.

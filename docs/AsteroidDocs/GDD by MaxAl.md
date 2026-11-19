@@ -4,7 +4,9 @@
 - **Género:** Arcade espacial 3D *roguelite* / supervivencia.
 - **Referencias:**
   - *Gameplay:* **PokéBonk** (ritmo frenético, disparo automático, mejoras por cartas aleatorias al subir de nivel, entidades interactivas/tienda).
+![[Pasted image 20261119152937.png|365]]
   - *Estética:* **DOOM (1996)** (contraste alto, estética 2.5D mediante combinación de geometría 3D y *sprites* 2D con *billboarding*).
+  ![[Pasted image 20261119153034.png|399]]
 - **Tecnología:** C++ con **motor gráfico por software desde cero**.
 - **Capa de sistema (Raylib):** Se utiliza **exclusivamente** para crear la ventana, capturar entrada (`WASD + mouse`), gestionar audio básico (si aplica) y volcar el *framebuffer* generado por CPU a pantalla. **Prohibido** usar el renderizador 3D nativo de Raylib para la escena principal.
 
@@ -116,17 +118,12 @@ flowchart TB
 
 > [!warning] Regla de integración
 > 
-> Ningún módulo debe depender de la implementación interna de otro. Todos se comunican mediante estructuras de datos compartidas (`Math`, `Mesh`, `Framebuffer`, `Entity`).
+> Ningún módulo debe depender de la implementación interna de otro. Todos se comunican mediante estructuras de datos compartidas (`Math`, `Mesh`, `Framebuffer`, `Entity`). Todo esto se puede consultar en [[Contratos by MaxAl]]
 
 1. **Matemáticas (`Christian`) $\rightarrow$ Todos:** Provee `Vec2`, `Vec3`, `Vec4`, `Mat4`, operaciones vectoriales/matriciales, matriz de vista (cámara libre), matriz de proyección y _clipping_.
-    
-2. **Geometría (`Max`) $\rightarrow$ Renderizado (`Daniel`):** Entrega estructuras `Mesh` estandarizadas (`std::vector<Vec3> vertices`, `std::vector<Face> faces`, `normales`, `UVs`) tanto desde `.obj` como desde el generador procedural de asteroides.
-    
+2. **Geometría (`Max`) $\rightarrow$ Renderizado (`Daniel`):** Entrega estructuras `Mesh` estandarizadas (`std::vector<Vec3> vertices`, `std::vector<Face> faces`, `normales`, `UVs`) tanto desde `.obj` como desde el generador procedural de asteroides
 3. **Sistemas/Sprites (`Gabo`) $\rightarrow$ Renderizado (`Daniel`):** Entrega entidades _billboard_ (posición 3D, escala, referencia a textura/frame de animación) para que el rasterizador las proyecte como _quads_ orientados a la cámara respetando el _Z-Buffer_.
-    
 4. **Arquitectura (`Lesly`) $\rightarrow$ Todos:** Provee el `GameLoop` con `deltaTime`, el `InputState` abstraído de Raylib y el `Framebuffer` (array de píxeles + ancho/alto) donde `Daniel` y `Gabo` (HUD) escriben antes del volcado a pantalla.
-    
-
 ## 7. Seguimiento y Tareas
 
 La delegación de responsabilidades, los entregables por integrante y el checklist de arranque se gestionan en [[Tablón de tareas by MaxAl|Tablón de tareas]].
