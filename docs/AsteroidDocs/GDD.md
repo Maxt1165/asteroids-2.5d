@@ -127,22 +127,8 @@ flowchart TB
 4. **Arquitectura (`Lesly`) $\rightarrow$ Todos:** Provee el `GameLoop` con `deltaTime`, el `InputState` abstraído de Raylib y el `Framebuffer` (array de píxeles + ancho/alto) donde `Daniel` y `Gabo` (HUD) escriben antes del volcado a pantalla.
     
 
-## 7. Delegación de Responsabilidades (Equipo de 5)
+## 7. Seguimiento y Tareas
 
-|**Integrante**|**Área Principal**|**Responsabilidades Técnicas Clave**|**Primer Entregable (Prototipo)**|
-|---|---|---|---|
-|**Lesly**|**Arquitectura del Motor**|_Game loop_, `deltaTime`, gestión de memoria, estructura de módulos/dependencias, integración de **Raylib** (ventana, entrada `WASD+mouse`, volcado de _framebuffer_).|Ventana Raylib funcional que dibuja un _framebuffer_ de píxeles desde CPU a 60 FPS y reporta `deltaTime` + entrada.|
-|**Christian**|**Matemáticas y Cámara 3D**|Vectores, matrices, transformaciones locales/globales, cámara libre (ratón independiente del movimiento), proyección perspectiva y _clipping_.|Librería matemática (`Vec`/`Mat`) con pruebas de transformación de vértices y proyección 3D $\rightarrow$ 2D con cámara móvil.|
-|**Daniel**|**Renderizado y Rasterización**|Algoritmos DDA y Bresenham, rasterización de triángulos/polígonos, _Z-Buffer_, mapeo UV de texturas, iluminación básica y pipeline de dibujo.|Rasterizador capaz de dibujar un cubo/malla rotando con _Z-Buffer_ y relleno sólido/texturizado sobre el _framebuffer_.|
-|**Max**|**Modelos, Geometría 3D + Gestión y Gameplay**|Gestión del proyecto, diseño, gameplay, testeo, apoyo en arquitectura y resolución de vacíos. **Módulo técnico:** Mallas, vértices, caras, normales, cargador `.obj`, modelo _low-poly_ de la nave y generador procedural de asteroides.|Cargador `.obj` funcional + prototipo del algoritmo procedural de asteroides exportando `Mesh` válida.|
-|**Gabo**|**Sprites, Billboards y Sistemas**|_Sprites_ 2D en espacio 3D, _billboarding_ esférico, animaciones _pixel art_, HUD 2D, física de movimiento (inercia residual), colisiones y lógica base de entidades.|Prototipo de _billboarding_ esférico (sprite mirando siempre a cámara respetando profundidad) + colisión esfera-esfera básica.|
+La delegación de responsabilidades, los entregables por integrante y el checklist de arranque se gestionan en [[Tablón de tareas by MaxAl|Tablón de tareas]].
 
-## 8. Siguiente Paso Inmediato (Checklist de Arranque)
-
-- [x] Definir en GitHub la estructura de carpetas del repositorio (`asteroids/src/core`, `asteroids/src/math`, `asteroids/src/render`, `asteroids/src/geometry`, `asteroids/src/systems`, `asteroids/assets/`, `docs/`).
-    
-- [x] Acordar las cabeceras base (`Vec3`, `Mat4`, `Mesh`, `Framebuffer`) para que los 5 prototipos compilen con los mismos tipos.
-    
-- [ ] Completar la sección **3.4 (Algoritmo de asteroides)** con los apuntes pendientes.
-
-Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 14:52:00 -05:00
+Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-19 15:15:00 -05:00
