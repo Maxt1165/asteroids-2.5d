@@ -72,11 +72,11 @@ Mesh crearPiramideParcial() {
     agregarTriangulo(malla, A, C, B);
     agregarTriangulo(malla, A, D, C);
 
-    // Caras laterales con normales hacia el exterior.
-    agregarTriangulo(malla, A, B, cima);  // Frontal
-    agregarTriangulo(malla, B, C, cima);  // Derecha
-    agregarTriangulo(malla, C, D, cima);  // Posterior
-    agregarTriangulo(malla, D, A, cima);  // Izquierda
+    // Caras laterales con normales hacia el exterior (+X derecha, +Y adelante, +Z arriba).
+    agregarTriangulo(malla, A, B, cima);  // Trasera (-Y)
+    agregarTriangulo(malla, B, C, cima);  // Derecha (+X)
+    agregarTriangulo(malla, C, D, cima);  // Frontal (+Y)
+    agregarTriangulo(malla, D, A, cima);  // Izquierda (-X)
 
     return malla;
 }
@@ -84,13 +84,13 @@ Mesh crearPiramideParcial() {
 
 
 int main(int argc, char** argv) {
-    // Vertices creados a mano: posicion, normal y coordenadas UV.
-    // Cara frontal (+Z)
+    // Vertices creados a mano: posicion, normal y coordenadas UV (+X derecha, +Y adelante, +Z arriba).
+    // Cara superior (+Z)
     Vertex v0{{-1.0f, -1.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, 0.0f, 0.0f};
     Vertex v1{{ 1.0f, -1.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, 1.0f, 0.0f};
     Vertex v2{{ 1.0f,  1.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, 1.0f, 1.0f};
     Vertex v3{{-1.0f,  1.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, 0.0f, 1.0f};
-    // Cara trasera (-Z)
+    // Cara inferior (-Z)
     Vertex v4{{ 1.0f, -1.0f, -1.0f}, {0.0f, 0.0f, -1.0f}, 0.0f, 0.0f};
     Vertex v5{{-1.0f, -1.0f, -1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 0.0f};
     Vertex v6{{-1.0f,  1.0f, -1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 1.0f};
@@ -105,12 +105,12 @@ int main(int argc, char** argv) {
     Vertex v13{{-1.0f, -1.0f,  1.0f}, {-1.0f, 0.0f, 0.0f}, 1.0f, 0.0f};
     Vertex v14{{-1.0f,  1.0f,  1.0f}, {-1.0f, 0.0f, 0.0f}, 1.0f, 1.0f};
     Vertex v15{{-1.0f,  1.0f, -1.0f}, {-1.0f, 0.0f, 0.0f}, 0.0f, 1.0f};
-    // Cara superior (+Y)
+    // Cara frontal (+Y)
     Vertex v16{{-1.0f, 1.0f,  1.0f}, {0.0f, 1.0f, 0.0f}, 0.0f, 0.0f};
     Vertex v17{{ 1.0f, 1.0f,  1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 0.0f};
     Vertex v18{{ 1.0f, 1.0f, -1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 1.0f};
     Vertex v19{{-1.0f, 1.0f, -1.0f}, {0.0f, 1.0f, 0.0f}, 0.0f, 1.0f};
-    // Cara inferior (-Y)
+    // Cara trasera (-Y)
     Vertex v20{{-1.0f, -1.0f, -1.0f}, {0.0f, -1.0f, 0.0f}, 0.0f, 0.0f};
     Vertex v21{{ 1.0f, -1.0f, -1.0f}, {0.0f, -1.0f, 0.0f}, 1.0f, 0.0f};
     Vertex v22{{ 1.0f, -1.0f,  1.0f}, {0.0f, -1.0f, 0.0f}, 1.0f, 1.0f};
@@ -147,3 +147,5 @@ int main(int argc, char** argv) {
               << "Triangulos: " << mesh.indices.size() / 3 << '\n';
     return 0;
 }
+
+// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:10:00 -05:00
