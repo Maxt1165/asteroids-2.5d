@@ -139,8 +139,10 @@ flowchart TB
 
 ## 8. Siguiente Paso Inmediato (Checklist de Arranque)
 
-- [ ] Definir en GitHub la estructura de carpetas del repositorio (`src/core`, `src/math`, `src/render`, `src/geometry`, `src/systems`, `assets/`, `docs/`).
+- [x] Definir en GitHub la estructura de carpetas del repositorio (`asteroids/src/core`, `asteroids/src/math`, `asteroids/src/render`, `asteroids/src/geometry`, `asteroids/src/systems`, `asteroids/assets/`, `docs/`).
     
 - [ ] Acordar las cabeceras base (`Vec3`, `Mat4`, `Mesh`, `Framebuffer`) para que los 5 prototipos compilen con los mismos tipos.
     
 - [ ] Completar la sección **3.4 (Algoritmo de asteroides)** con los apuntes pendientes.
+
+Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 14:52:00 -05:00

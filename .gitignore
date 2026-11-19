@@ -1,19 +1,44 @@
-# Configuración local de Obsidian
+# Configuración local de Obsidian y editores
 .obsidian/
+.vscode/
 
 # Compilación (no ignorar *.obj: también son modelos 3D)
 build/
 build-*/
 cmake-build-*/
+out/
+_deps/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 compile_commands.json
+CTestTestfile.cmake
+Testing/
+Makefile
+build.ninja
+.ninja_deps
+.ninja_log
+Debug/
+Release/
+RelWithDebInfo/
+MinSizeRel/
+x64/
 *.o
+*.d
 *.exe
 *.a
 *.so
 *.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.idb
+*.pch
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
 
 # Archivos temporales y exportaciones generadas
 /tmp/
@@ -23,3 +48,5 @@ compile_commands.json
 *~
 .DS_Store
 Thumbs.db
+
+# Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 14:52:00 -05:00
