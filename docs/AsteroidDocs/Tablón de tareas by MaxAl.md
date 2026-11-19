@@ -2,7 +2,7 @@
 
 ## Aclaraciones generales
 
-La planificación técnica y las convenciones compartidas se rigen por [[GDD]], [[diseño/decisiones de diseño|Decisiones de diseño]] y [[diseño/contratos|Contratos]].
+La planificación técnica y las convenciones compartidas se rigen por [[GDD]], [[Decisiones de diseño|Decisiones de diseño]] y [[Contratos|Contratos]].
 
 ### Checklist de arranque
 
@@ -51,4 +51,4 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD]], 
 
 ## Fechas de entrega
 
-Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-19 15:15:00 -05:00
+<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-19 15:15:00 -05:00 -->

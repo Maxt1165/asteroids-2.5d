@@ -58,4 +58,4 @@ Los comandos de ejecución corresponden a una compilación de configuración ún
 
 Las compilaciones, los temporales y la configuración local de Obsidian se excluyen mediante `.gitignore`. Los archivos `.obj` de `pruebaMallas/obj/` son modelos 3D y sí forman parte del proyecto.
 
-Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 14:52:00 -05:00
+<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 14:52:00 -05:00 -->

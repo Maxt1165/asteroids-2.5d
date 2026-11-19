@@ -1,6 +1,6 @@
 # Contratos técnicos base
 
-Estándares de datos, cabeceras compartidas e invariantes entre módulos del motor **Asteroids 2.5D**. La justificación de cada elección se detalla en [[diseño/decisiones de diseño|Decisiones de diseño]].
+Estándares de datos, cabeceras compartidas e invariantes entre módulos del motor **Asteroids 2.5D**. La justificación de cada elección se detalla en [[Decisiones de diseño|Decisiones de diseño]].
 
 ## 1. Convenciones globales
 
@@ -68,4 +68,4 @@ Todas las rutas se resuelven respecto a `asteroids/src/` (incluido en `target_in
 5. **Sprites y Sistemas (`asteroids/src/systems/` — Gabo):** Provee entidades *billboard* en coordenadas del motor (`+X` derecha, `+Y` adelante, `+Z` arriba) y dibuja el HUD 2D al final del fotograma directamente sobre `Framebuffer::color`.
 6. **Arquitectura (`asteroids/src/core/` — Lesly):** Administra el bucle principal (`deltaTime`), abstrae la entrada de Raylib y vuelca `Framebuffer::color.data()` a pantalla mediante textura `PIXELFORMAT_UNCOMPRESSED_R8G8B8A8`.
 
-Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:10:00 -05:00
+<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:10:00 -05:00 -->

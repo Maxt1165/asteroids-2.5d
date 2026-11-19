@@ -6,9 +6,9 @@
 
 ## Diseño
 
-- [[diseño/decisiones de diseño|Decisiones de diseño]]
-- [[diseño/contratos|Contratos]]
+- [[Decisiones de diseño|Decisiones de diseño]]
+- [[Contratos|Contratos]]
 
 ## Documentación por tareas
 
-Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:10:00 -05:00
+<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:10:00 -05:00 -->

@@ -1,6 +1,6 @@
 # Decisiones de diseño
 
-Registro de las decisiones arquitectónicas y convenciones técnicas aprobadas para el motor gráfico propio de **Asteroids 2.5D**. Los tipos y reglas concretas derivadas de estas decisiones se especifican en [[diseño/contratos|Contratos]] y complementan el [[GDD]].
+Registro de las decisiones arquitectónicas y convenciones técnicas aprobadas para el motor gráfico propio de **Asteroids 2.5D**. Los tipos y reglas concretas derivadas de estas decisiones se especifican en [[Contratos|Contratos]] y complementan el [[GDD]].
 
 ## 1. Estructura del repositorio
 
@@ -70,4 +70,4 @@ Registro de las decisiones arquitectónicas y convenciones técnicas aprobadas p
 
 **Motivo:** Permite compilar en Linux y Windows con los mismos comandos CMake sin exigir instalación manual previa de Raylib ni distribuir DLLs de MinGW junto al ejecutable.
 
-Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:10:00 -05:00
+<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:10:00 -05:00 -->
