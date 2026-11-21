@@ -52,6 +52,19 @@ struct Mat4 {
     return r;
 }
 
+// --- Transpuesta ---
+// Intercambia filas por columnas: m[i][j] pasa a ser m[j][i].
+// Util para invertir matrices ortogonales (como las de rotacion pura).
+[[nodiscard]] constexpr Mat4 transpose(const Mat4& a) noexcept {
+    Mat4 r{};
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            r.m[i][j] = a.m[j][i];
+        }
+    }
+    return r;
+}
+
 }  // namespace ast
 
-// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:09:00 -05:00
+// Responsable: Christian | Base: MaxAl
