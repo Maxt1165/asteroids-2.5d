@@ -49,14 +49,28 @@ El MVP contempla un único modo de juego estructurado en **3 sectores + sala de 
 - **Física al destruirse:** Emiten un **vector de fuerza radial** que empuja a otros asteroides cercanos.
 - **Fragmentación (Optimización MVP):** Los trozos resultantes son puramente visuales (**sin colisión**) y desaparecen tras pocos segundos para ahorrar CPU.
 
-> [!todo] Algoritmo de generación de asteroides (Por completar — Max)
-> Parámetros iniciales (asumiendo unidad de medida calibrada):
-> - $r \in [2, 9]$ Radio variable del asteroide promedio
-> - $n \in [4, 8]$ Cantidad de puntos de deformidad
-> - $w \in [1, 5]$ El peso (que tanto se deforma)
-> 
-> Puntos aleatorios de la malla esférica con ubicación recalculada: $([2, r-1], [2, r-1], [2, r-1])$
+#### Algoritmo de generación procedural (Icosfera deformada)
 
+1. **Malla base (icosfera de 1 subdivisión):** Se parte de un icosaedro regular inscrito en la esfera unitaria (12 vértices, 20 triángulos CCW) y se subdivide cada triángulo en 4 usando los puntos medios de sus aristas normalizados a $\|\hat{v}_k\| = 1$. El resultado es una icosfera de **42 vértices** y **80 triángulos**.
+2. **Parámetros de entrada:**
+   - $r \in [2, 9]$: radio base del asteroide.
+   - $n \in [4, 16]$: cantidad de puntos de deformidad.
+   - $w \in [1, 8]$: peso o intensidad de deformación.
+   - $p \in [1.5, 4]$: exponente de caída angular (controla qué tan localizado es cada cráter o protuberancia; por defecto $p = 2$).
+3. **Puntos de deformidad relativos al centro:** Se generan $n$ vectores $\vec{c}_i = (x_i, y_i, z_i)$ relativos al centro del asteroide con componentes positivas y negativas (cubriendo los 8 octantes, descartando el origen $(0,0,0)$) y se normalizan a direcciones unitarias $\hat{c}_i = \vec{c}_i / \|\vec{c}_i\|$. Cada punto recibe una intensidad con signo $s_i = \pm m_i$ ($m_i \in [0.45, 1.0]$; negativo hunde/forma cráter, positivo sobresale).
+4. **Deformación radial:** Para cada vértice unitario $\hat{v}_k$ ($k = 0 \dots 41$), se calcula la influencia de los $n$ puntos y el desplazamiento máximo escalado $\Delta_{\max} = 0.65 \cdot \frac{w}{5} \cdot r$:
+   $$f_i(\hat{v}_k) = \max(0,\ \hat{v}_k \cdot \hat{c}_i)^p$$
+   $$R_k = \max\left(0.2\,r,\ r + \sum_{i=1}^{n} s_i \cdot \Delta_{\max} \cdot f_i(\hat{v}_k)\right), \qquad \vec{P}_k = R_k\,\hat{v}_k$$
+   El desplazamiento puramente radial garantiza que la malla no se auto-intersecte y el piso $0.2\,r$ evita que el radio se invierta.
+5. **Generación de caras y normales (*low-poly*):** Cada uno de los 80 triángulos $(A, B, C)$ en orden **CCW** se emite con 3 vértices propios y normal plana recalculada mediante $\vec{n} = \frac{(B - A) \times (C - A)}{\|(B - A) \times (C - A)\|}$ (240 vértices e índices en `ast::Mesh`).
+
+**Ejemplos de configuración:**
+- **Asteroide pequeño y anguloso ($r = 2.5,\ n = 5,\ w = 6.0$):** $\Delta_{\max} = 1.95$, radio efectivo mínimo $0.50$. Pocos focos marcados generan facetas abruptas y cráteres profundos.
+- **Asteroide mediano estándar ($r = 5.0,\ n = 10,\ w = 4.5$):** $\Delta_{\max} = 2.92$, radio efectivo mínimo $1.00$. Diez puntos distribuidos equilibran protuberancias y hundimientos en toda la superficie.
+- **Asteroide grande irregular ($r = 8.5,\ n = 15,\ w = 7.0$):** $\Delta_{\max} = 7.74$, radio efectivo mínimo $1.70$. Alta densidad de focos produce una silueta rocosa muy irregular manteniendo 80 triángulos en CPU.
+
+Implementado en `asteroids/src/geometry/asteroid_generator.hpp` y `asteroids/src/geometry/asteroid_generator.cpp` (`ast::generateProceduralAsteroid`), con exportación de prueba mediante `asteroids/src/geometry/obj_exporter.hpp`.
+![[Pasted image 20261122182741.png]]
 ### 3.5. Enemigos y Spawning
 - **Tipos:** Aliens en naves y monstruos espaciales (animados en *pixel art* 2D).
 - **IA simplificada:** Todos comparten un objetivo directo: acercarse al jugador y disparar o atacar cuerpo a cuerpo. Sin máquinas de estado complejas.
@@ -128,4 +142,4 @@ flowchart TB
 
 La delegación de responsabilidades, los entregables por integrante y el checklist de arranque se gestionan en [[Tablón de tareas by MaxAl|Tablón de tareas]].
 
-<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-19 15:15:00 -05:00 -->
+<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:29:00 -05:00 -->

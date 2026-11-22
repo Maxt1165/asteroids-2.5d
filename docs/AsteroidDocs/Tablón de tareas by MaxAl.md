@@ -8,7 +8,7 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 
 - [x] Definir en GitHub la estructura de carpetas del repositorio (`asteroids/src/core`, `asteroids/src/math`, `asteroids/src/render`, `asteroids/src/geometry`, `asteroids/src/systems`, `asteroids/assets/`, `docs/`).
 - [x] Acordar las cabeceras base (`Vec3`, `Mat4`, `Mesh`, `Framebuffer`) para que los 5 prototipos compilen con los mismos tipos.
-- [ ] Completar la sección **3.4 (Algoritmo de asteroides)** de [[GDD by MaxAl]] con los apuntes pendientes.
+- [x] Completar la sección **3.4 (Algoritmo de asteroides)** de [[GDD by MaxAl]] con los apuntes pendientes.
 
 ## Tareas por integrante
 
@@ -51,4 +51,4 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 
 ## Fechas de entrega
 
-<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-19 15:15:00 -05:00 -->
+<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:22:00 -05:00 -->
