@@ -51,11 +51,11 @@ El MVP contempla un único modo de juego estructurado en **3 sectores + sala de 
 
 > [!todo] Algoritmo de generación de asteroides (Por completar — Max)
 > Parámetros iniciales (asumiendo unidad de medida calibrada):
-> - $r \in [2, 9]$
-> - $n \in [4, 8]$
-> - $w \in [1, 5]$
+> - $r \in [2, 9]$ Radio variable del asteroide promedio
+> - $n \in [4, 8]$ Cantidad de puntos de deformidad
+> - $w \in [1, 5]$ El peso (que tanto se deforma)
 > 
-> *Espacio reservado para copiar el resto de las ecuaciones, significado de parámetros y reglas de malla desde los apuntes.*
+> Puntos aleatorios de la malla esférica con ubicación recalculada: $([2, r-1], [2, r-1], [2, r-1])$
 
 ### 3.5. Enemigos y Spawning
 - **Tipos:** Aliens en naves y monstruos espaciales (animados en *pixel art* 2D).
