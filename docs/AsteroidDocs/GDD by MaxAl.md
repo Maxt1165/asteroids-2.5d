@@ -69,7 +69,7 @@ El MVP contempla un único modo de juego estructurado en **3 sectores + sala de 
 - **Asteroide mediano estándar ($r = 5.0,\ n = 10,\ w = 4.5$):** $\Delta_{\max} = 2.92$, radio efectivo mínimo $1.00$. Diez puntos distribuidos equilibran protuberancias y hundimientos en toda la superficie.
 - **Asteroide grande irregular ($r = 8.5,\ n = 15,\ w = 7.0$):** $\Delta_{\max} = 7.74$, radio efectivo mínimo $1.70$. Alta densidad de focos produce una silueta rocosa muy irregular manteniendo 80 triángulos en CPU.
 
-Implementado en `asteroids/src/geometry/asteroid_generator.hpp` y `asteroids/src/geometry/asteroid_generator.cpp` (`ast::generateProceduralAsteroid`), con exportación de prueba mediante `asteroids/src/geometry/obj_exporter.hpp`.
+Implementado en `asteroids/src/geometry/AsteroidGenerator.hpp` y `asteroids/src/geometry/AsteroidGenerator.cpp` (`ast::GenerateProceduralAsteroid`), con exportación de prueba mediante `asteroids/src/geometry/ObjExporter.hpp`.
 ![[Pasted image 20261122182741.png]]
 ### 3.5. Enemigos y Spawning
 - **Tipos:** Aliens en naves y monstruos espaciales (animados en *pixel art* 2D).
@@ -142,4 +142,4 @@ flowchart TB
 
 La delegación de responsabilidades, los entregables por integrante y el checklist de arranque se gestionan en [[Tablón de tareas by MaxAl|Tablón de tareas]].
 
-<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:29:00 -05:00 -->
+<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00 -->

@@ -16,8 +16,8 @@ struct AsteroidParams {
 
 // Genera un asteroide procedural low-poly (icosfera de 42 vertices / 80 triangulos)
 // deformado radialmente a partir de n puntos relativos al centro (8 octantes).
-[[nodiscard]] Mesh generateProceduralAsteroid(const AsteroidParams& params);
+[[nodiscard]] Mesh GenerateProceduralAsteroid(const AsteroidParams& params);
 
 }  // namespace ast
 
-// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:29:00 -05:00
+// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00

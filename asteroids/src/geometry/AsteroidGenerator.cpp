@@ -1,4 +1,4 @@
-#include "geometry/asteroid_generator.hpp"
+#include "geometry/AsteroidGenerator.hpp"
 
 #include <algorithm>
 #include <array>
@@ -13,7 +13,7 @@
 namespace ast {
 namespace {
 
-[[nodiscard]] Vec3 normalizeUnit(double x, double y, double z) {
+[[nodiscard]] Vec3 NormalizeUnit(double x, double y, double z) {
     const double len = std::hypot(x, y, z);
     if (!std::isfinite(len) || len == 0.0) {
         return Vec3{0.0f, 0.0f, 1.0f};
@@ -25,7 +25,7 @@ namespace {
     };
 }
 
-[[nodiscard]] float dotProduct(const Vec3& a, const Vec3& b) noexcept {
+[[nodiscard]] float DotProduct(const Vec3& a, const Vec3& b) noexcept {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
@@ -34,17 +34,17 @@ struct Icosphere42 {
     std::vector<std::array<std::uint32_t, 3>> triangles;
 };
 
-[[nodiscard]] const Icosphere42& getBaseIcosphere42() {
+[[nodiscard]] const Icosphere42& GetBaseIcosphere42() {
     static const Icosphere42 sphere = []() {
         const double t = (1.0 + std::sqrt(5.0)) * 0.5;
 
         std::vector<Vec3> verts = {
-            normalizeUnit(-1.0,  t,  0.0), normalizeUnit( 1.0,  t,  0.0),
-            normalizeUnit(-1.0, -t,  0.0), normalizeUnit( 1.0, -t,  0.0),
-            normalizeUnit( 0.0, -1.0,  t), normalizeUnit( 0.0,  1.0,  t),
-            normalizeUnit( 0.0, -1.0, -t), normalizeUnit( 0.0,  1.0, -t),
-            normalizeUnit( t,  0.0, -1.0), normalizeUnit( t,  0.0,  1.0),
-            normalizeUnit(-t,  0.0, -1.0), normalizeUnit(-t,  0.0,  1.0),
+            NormalizeUnit(-1.0,  t,  0.0), NormalizeUnit( 1.0,  t,  0.0),
+            NormalizeUnit(-1.0, -t,  0.0), NormalizeUnit( 1.0, -t,  0.0),
+            NormalizeUnit( 0.0, -1.0,  t), NormalizeUnit( 0.0,  1.0,  t),
+            NormalizeUnit( 0.0, -1.0, -t), NormalizeUnit( 0.0,  1.0, -t),
+            NormalizeUnit( t,  0.0, -1.0), NormalizeUnit( t,  0.0,  1.0),
+            NormalizeUnit(-t,  0.0, -1.0), NormalizeUnit(-t,  0.0,  1.0),
         };
 
         const std::vector<std::array<std::uint32_t, 3>> baseTris = {
@@ -63,7 +63,7 @@ struct Icosphere42 {
             }
             const Vec3& va = verts[a];
             const Vec3& vb = verts[b];
-            const Vec3 mid = normalizeUnit(
+            const Vec3 mid = NormalizeUnit(
                 (static_cast<double>(va.x) + vb.x) * 0.5,
                 (static_cast<double>(va.y) + vb.y) * 0.5,
                 (static_cast<double>(va.z) + vb.z) * 0.5);
@@ -91,7 +91,7 @@ struct Icosphere42 {
     return sphere;
 }
 
-void appendFlatTriangle(Mesh& mesh, const Vec3& a, const Vec3& b, const Vec3& c) {
+void AppendFlatTriangle(Mesh& mesh, const Vec3& a, const Vec3& b, const Vec3& c) {
     const double abX = static_cast<double>(b.x) - a.x;
     const double abY = static_cast<double>(b.y) - a.y;
     const double abZ = static_cast<double>(b.z) - a.z;
@@ -102,7 +102,7 @@ void appendFlatTriangle(Mesh& mesh, const Vec3& a, const Vec3& b, const Vec3& c)
     const double nx = abY * acZ - abZ * acY;
     const double ny = abZ * acX - abX * acZ;
     const double nz = abX * acY - abY * acX;
-    const Vec3 normal = normalizeUnit(nx, ny, nz);
+    const Vec3 normal = NormalizeUnit(nx, ny, nz);
 
     const auto base = static_cast<std::uint32_t>(mesh.vertices.size());
     mesh.vertices.push_back(Vertex{a, normal, Vec2{0.0f, 0.0f}});
@@ -115,7 +115,7 @@ void appendFlatTriangle(Mesh& mesh, const Vec3& a, const Vec3& b, const Vec3& c)
 
 }  // namespace
 
-Mesh generateProceduralAsteroid(const AsteroidParams& params) {
+Mesh GenerateProceduralAsteroid(const AsteroidParams& params) {
     if (!std::isfinite(params.radius) || params.radius <= 0.0f) {
         throw std::invalid_argument("AsteroidParams::radius debe ser positivo y finito.");
     }
@@ -163,7 +163,7 @@ Mesh generateProceduralAsteroid(const AsteroidParams& params) {
         });
     }
 
-    const auto& sphere = getBaseIcosphere42();
+    const auto& sphere = GetBaseIcosphere42();
     const float deltaMax = 0.65f * (params.weight / 5.0f) * params.radius;
     const float minRadius = 0.2f * params.radius;
 
@@ -173,7 +173,7 @@ Mesh generateProceduralAsteroid(const AsteroidParams& params) {
     for (const Vec3& unitV : sphere.unitVertices) {
         float offset = 0.0f;
         for (const DeformPoint& pt : points) {
-            const float alignment = std::max(0.0f, dotProduct(unitV, pt.dir));
+            const float alignment = std::max(0.0f, DotProduct(unitV, pt.dir));
             if (alignment > 0.0f) {
                 offset += pt.strength * deltaMax * std::pow(alignment, params.falloffPower);
             }
@@ -190,7 +190,7 @@ Mesh generateProceduralAsteroid(const AsteroidParams& params) {
     mesh.vertices.reserve(sphere.triangles.size() * 3);
     mesh.indices.reserve(sphere.triangles.size() * 3);
     for (const auto& tri : sphere.triangles) {
-        appendFlatTriangle(
+        AppendFlatTriangle(
             mesh,
             deformedPositions[tri[0]],
             deformedPositions[tri[1]],
@@ -201,4 +201,4 @@ Mesh generateProceduralAsteroid(const AsteroidParams& params) {
 
 }  // namespace ast
 
-// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:29:00 -05:00
+// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00

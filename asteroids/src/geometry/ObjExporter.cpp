@@ -1,4 +1,4 @@
-#include "geometry/obj_exporter.hpp"
+#include "geometry/ObjExporter.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -7,7 +7,7 @@
 
 namespace ast {
 
-bool exportObj(
+bool ExportObj(
     const Mesh& mesh,
     const std::string& filePath,
     const std::string& objectName) {
@@ -53,4 +53,4 @@ bool exportObj(
 
 }  // namespace ast
 
-// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:29:00 -05:00
+// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00
