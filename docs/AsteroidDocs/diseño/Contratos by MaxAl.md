@@ -63,9 +63,9 @@ Todas las rutas se resuelven respecto a `asteroids/src/` (incluido en `target_in
 
 1. **Aislamiento de Raylib:** Solo `asteroids/src/core/` puede incluir `<raylib.h>`. El resto de módulos se comunica exclusivamente mediante tipos en `namespace ast`.
 2. **Matemáticas (`asteroids/src/math/` — Christian):** Extiende las operaciones sobre `ast::Vec2/3/4` y `ast::Mat4` (traslación, rotación, escala, cámara libre con `+Y` adelante / `+Z` arriba, proyección perspectiva y *clipping*) respetando *row-major* y radianes.
-3. **Geometría (`asteroids/src/geometry/` — Max):** El cargador `.obj` y el generador procedural de asteroides producen instancias válidas de `ast::Mesh` cumpliendo las invariantes de la sección 2.3.
+3. **Geometría (`asteroids/src/geometry/` — Max):** El cargador `.obj` y el generador procedural de asteroides producen instancias válidas de `ast::Mesh` cumpliendo las invariantes de la sección 2.3. Por convención exclusiva de este módulo, sus archivos propios y funciones usan **UpperCamelCase** (por ejemplo, `AsteroidGenerator.hpp`, `GenerateProceduralAsteroid`, `ObjExporter.hpp`, `ExportObj`), conservando `mesh.hpp` como cabecera base compartida.
 4. **Renderizado (`asteroids/src/render/` — Daniel):** Lee `ast::Mesh`, matrices `ast::Mat4` y entidades *billboard*, y escribe sobre `ast::Framebuffer` respetando `inBounds`, `pixelIndex` y la prueba de profundidad (`z < depth[idx]`).
 5. **Sprites y Sistemas (`asteroids/src/systems/` — Gabo):** Provee entidades *billboard* en coordenadas del motor (`+X` derecha, `+Y` adelante, `+Z` arriba) y dibuja el HUD 2D al final del fotograma directamente sobre `Framebuffer::color`.
 6. **Arquitectura (`asteroids/src/core/` — Lesly):** Administra el bucle principal (`deltaTime`), abstrae la entrada de Raylib y vuelca `Framebuffer::color.data()` a pantalla mediante textura `PIXELFORMAT_UNCOMPRESSED_R8G8B8A8`.
 
-<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:10:00 -05:00 -->
+<!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00 -->
