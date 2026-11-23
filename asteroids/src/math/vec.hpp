@@ -261,6 +261,24 @@ struct Vec4 {
     return {v.x, v.y, v.z};
 }
 
+// --- Interpolacion lineal (lerp) ---
+// Formula: a + (b - a) * t = a * (1 - t) + b * t
+[[nodiscard]] constexpr float lerp(float a, float b, float t) noexcept {
+    return a + (b - a) * t;
+}
+
+[[nodiscard]] constexpr Vec2 lerp(const Vec2& a, const Vec2& b, float t) noexcept {
+    return {lerp(a.x, b.x, t), lerp(a.y, b.y, t)};
+}
+
+[[nodiscard]] constexpr Vec3 lerp(const Vec3& a, const Vec3& b, float t) noexcept {
+    return {lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t)};
+}
+
+[[nodiscard]] constexpr Vec4 lerp(const Vec4& a, const Vec4& b, float t) noexcept {
+    return {lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t), lerp(a.w, b.w, t)};
+}
+
 }  // namespace ast
 
 // Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:09:00 -05:00
