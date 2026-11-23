@@ -32,7 +32,7 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 ### Max — Modelos, Geometría 3D + Gestión y Gameplay
 - [ ] Gestión del proyecto, diseño, *gameplay*, testeo, apoyo en arquitectura y resolución de vacíos.
 - [x] Implementar cargador `.obj` que genere `ast::Mesh` válida (mallas, vértices, caras, normales).
-- [ ] [[Nave byMaxAl|Modelar la nave low-poly.]]
+- [x] [[Nave byMaxAl|Modelar la nave low-poly.]]
 - [x] Implementar generador procedural de asteroides.
 
 ### Gabo — Sprites, Billboards y Sistemas
