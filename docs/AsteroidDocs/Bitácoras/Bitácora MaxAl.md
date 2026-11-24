@@ -21,4 +21,15 @@ Registro de avance técnico del módulo de Geometría (`asteroids/src/geometry/`
   - **Comparación de archivos:** 2 de 10 pares `.obj` fueron idénticos byte a byte; los 8 restantes difirieron únicamente en el último dígito decimal tras renormalizar las normales leídas a 6 decimales.
 - **Modelos de referencia:** `ast::LoadObj` cargó sin errores `asteroids/pruebaMallas/obj/Cubo.obj` (24 vértices, 12 triángulos), `Piramide.obj` (16 vértices, 6 triángulos) y `MallaManual.obj` (24 vértices, 12 triángulos).
 
+## 2026-11-23 — Funciones de transformación 3D en `math` (`T`, `S`, `Rx`, `Ry`, `Rz`)
+
+- **Archivos:** `asteroids/src/math/mat4.hpp`, `asteroids/main.cpp`.
+- **Implementación en `namespace ast`:**
+  - `T(const Vec3&)` y `T(float, float, float)`: matriz de traslación 4x4 en coordenadas homogéneas.
+  - `S(const Vec3&)`, `S(float, float, float)` y `S(float)`: matriz de escala 4x4 (por eje o uniforme).
+  - `Rx(float)`, `Ry(float)`, `Rz(float)`: matrices de rotación elemental 4x4 con parámetro en radianes bajo regla de la mano derecha (`+X` derecha, `+Y` adelante, `+Z` arriba) y almacenamiento *row-major* para vectores columna ($v' = M \cdot v$).
+- **Equivalentes 2D:** En `asteroids/src/math/vec.hpp` existe `ast::Vec2`, pero no hay `Mat2`/`Mat3` ni funciones de transformación 2D equivalentes implementadas.
+- **Validación:** Compilación con CMake (`asteroids`) y ejecución de aserciones en `asteroids/main.cpp` verificando traslación, escala por eje/uniforme, rotaciones de $\pi/2$ rad sobre ejes canónicos y composición `T * Rz * S`.
+
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:45:00 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-23 11:40:00 -05:00 -->

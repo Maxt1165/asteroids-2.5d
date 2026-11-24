@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cmath>
+
 #include "math/vec.hpp"
 
 namespace ast {
@@ -52,6 +54,71 @@ struct Mat4 {
     return r;
 }
 
+// Matriz de traslacion 3D en coordenadas homogeneas.
+[[nodiscard]] constexpr Mat4 T(const Vec3& offset) noexcept {
+    Mat4 r = Mat4::identity();
+    r.m[0][3] = offset.x;
+    r.m[1][3] = offset.y;
+    r.m[2][3] = offset.z;
+    return r;
+}
+
+[[nodiscard]] constexpr Mat4 T(float tx, float ty, float tz) noexcept {
+    return T(Vec3{tx, ty, tz});
+}
+
+// Matriz de escala 3D respecto al origen.
+[[nodiscard]] constexpr Mat4 S(const Vec3& scale) noexcept {
+    Mat4 r = Mat4::identity();
+    r.m[0][0] = scale.x;
+    r.m[1][1] = scale.y;
+    r.m[2][2] = scale.z;
+    return r;
+}
+
+[[nodiscard]] constexpr Mat4 S(float sx, float sy, float sz) noexcept {
+    return S(Vec3{sx, sy, sz});
+}
+
+[[nodiscard]] constexpr Mat4 S(float uniform) noexcept {
+    return S(Vec3{uniform, uniform, uniform});
+}
+
+// Rotaciones elementales en radianes (regla de la mano derecha: +X derecha, +Y adelante, +Z arriba).
+[[nodiscard]] inline Mat4 Rx(float radians) noexcept {
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
+    Mat4 r = Mat4::identity();
+    r.m[1][1] = c;
+    r.m[1][2] = -s;
+    r.m[2][1] = s;
+    r.m[2][2] = c;
+    return r;
+}
+
+[[nodiscard]] inline Mat4 Ry(float radians) noexcept {
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
+    Mat4 r = Mat4::identity();
+    r.m[0][0] = c;
+    r.m[0][2] = s;
+    r.m[2][0] = -s;
+    r.m[2][2] = c;
+    return r;
+}
+
+[[nodiscard]] inline Mat4 Rz(float radians) noexcept {
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
+    Mat4 r = Mat4::identity();
+    r.m[0][0] = c;
+    r.m[0][1] = -s;
+    r.m[1][0] = s;
+    r.m[1][1] = c;
+    return r;
+}
+
 }  // namespace ast
 
 // Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:09:00 -05:00
+// Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-23 11:39:00 -05:00
