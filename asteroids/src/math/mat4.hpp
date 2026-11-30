@@ -118,7 +118,120 @@ struct Mat4 {
     return r;
 }
 
+// ============================================================================
+// Aportes Christian: Funciones adicionales del modulo de matematicas y camara
+// ============================================================================
+
+// --- Transpuesta ---
+// Intercambia filas por columnas: m[i][j] pasa a ser m[j][i].
+// Util para invertir matrices de rotacion pura (la transpuesta de una rotacion
+// es su inversa), lo cual es mucho mas rapido que calcular la inversa completa.
+[[nodiscard]] constexpr Mat4 transpose(const Mat4& a) noexcept {
+    Mat4 r{};
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j)
+            r.m[i][j] = a.m[j][i];
+    return r;
+}
+
+// --- Rotacion por eje arbitrario (Formula de Rodrigues) ---
+// Permite rotar alrededor de cualquier eje normalizado, no solo X/Y/Z.
+// Uso: girar asteroides con un eje de spin diagonal, animaciones de nave, etc.
+[[nodiscard]] inline Mat4 Raxis(const Vec3& axis, float rad) noexcept {
+    const Vec3 a = normalize(axis);
+    const float c = std::cos(rad);
+    const float s = std::sin(rad);
+    const float t = 1.0f - c;
+
+    Mat4 r = Mat4::identity();
+    r.m[0][0] = t * a.x * a.x + c;
+    r.m[0][1] = t * a.x * a.y - s * a.z;
+    r.m[0][2] = t * a.x * a.z + s * a.y;
+    r.m[1][0] = t * a.x * a.y + s * a.z;
+    r.m[1][1] = t * a.y * a.y + c;
+    r.m[1][2] = t * a.y * a.z - s * a.x;
+    r.m[2][0] = t * a.x * a.z - s * a.y;
+    r.m[2][1] = t * a.y * a.z + s * a.x;
+    r.m[2][2] = t * a.z * a.z + c;
+    return r;
+}
+
+// --- Rotacion combinada de Euler: Yaw(Z) * Pitch(X) * Roll(Y) ---
+// Envuelve Rx, Ry, Rz en un solo llamado comodo para orientar entidades.
+[[nodiscard]] inline Mat4 Reuler(float pitch, float yaw, float roll) noexcept {
+    return Rz(yaw) * Rx(pitch) * Ry(roll);
+}
+
+// --- LookAt: Matriz de Vista (Camara Libre) ---
+// Convierte el mundo para que se vea desde 'eye' mirando hacia 'target'.
+// Coordenadas del motor: +X derecha, +Y adelante, +Z arriba.
+// La camara libre del GDD requiere que el mouse controle yaw/pitch de forma
+// independiente del movimiento de la nave, lo cual se implementa en camera.hpp.
+//
+// Construccion:
+//   forward = normalize(target - eye)
+//   right   = normalize(cross(forward, worldUp))
+//   trueUp  = cross(right, forward)
+//   View = [ right   | -dot(right, eye)   ]
+//          [ trueUp  | -dot(trueUp, eye)  ]
+//          [ forward | -dot(forward, eye) ]
+//          [ 0  0  0 |  1                 ]
+[[nodiscard]] inline Mat4 lookAt(
+    const Vec3& eye,
+    const Vec3& target,
+    const Vec3& up = Vec3{0.0f, 0.0f, 1.0f}) noexcept
+{
+    const Vec3 forward = normalize(target - eye);
+    const Vec3 right   = normalize(cross(forward, up));
+    const Vec3 trueUp  = cross(right, forward);
+
+    Mat4 v{};
+    v.m[0][0] = right.x;    v.m[0][1] = right.y;    v.m[0][2] = right.z;    v.m[0][3] = -dot(right,   eye);
+    v.m[1][0] = trueUp.x;   v.m[1][1] = trueUp.y;   v.m[1][2] = trueUp.z;   v.m[1][3] = -dot(trueUp,  eye);
+    v.m[2][0] = forward.x;  v.m[2][1] = forward.y;  v.m[2][2] = forward.z;  v.m[2][3] = -dot(forward, eye);
+    v.m[3][3] = 1.0f;
+    return v;
+}
+
+// --- Proyeccion en Perspectiva ---
+// Mapea la piramide de vision (frustum) a Espacio Clip.
+// Z-Buffer del motor: [0.0f, 1.0f] donde 0 = near, 1 = far (contrato Framebuffer).
+// La 'w' resultante guarda la profundidad de vista para la division perspectiva.
+[[nodiscard]] inline Mat4 perspective(
+    float fovRad,
+    float aspect,
+    float nearPlane,
+    float farPlane) noexcept
+{
+    const float f     = 1.0f / std::tan(fovRad * 0.5f);
+    const float range = farPlane - nearPlane;
+
+    Mat4 p{};
+    p.m[0][0] = f / aspect;
+    p.m[1][1] = f;
+    p.m[2][2] = farPlane / range;                        // profundidad -> [0, 1]
+    p.m[2][3] = -(farPlane * nearPlane) / range;
+    p.m[3][2] = 1.0f;                                    // copia z -> w para division perspectiva
+    p.m[3][3] = 0.0f;
+    return p;
+}
+
+// --- Transform: Transformacion local completa de una entidad (Modelo -> Mundo) ---
+// Encapsula posicion, rotacion (Euler) y escala en una sola estructura.
+// La composicion es: T * Rz(yaw) * Rx(pitch) * Ry(roll) * S
+// (traslacion al final = objeto se escala y rota alrededor de su propio origen)
+struct Transform {
+    Vec3 position{0.0f, 0.0f, 0.0f};
+    Vec3 rotation{0.0f, 0.0f, 0.0f};  // {pitch (X), yaw (Z), roll (Y)} en radianes
+    Vec3 scale{1.0f, 1.0f, 1.0f};
+
+    [[nodiscard]] Mat4 toMatrix() const noexcept {
+        return T(position) * Reuler(rotation.x, rotation.z, rotation.y) * S(scale);
+    }
+};
+
 }  // namespace ast
 
 // Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:09:00 -05:00
 // Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-23 11:39:00 -05:00
+// Aporte: Christian | Agente: Antigravity | Fecha: 2026-11-30
