@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+
 #include "math/vec.hpp"
 
 namespace ast {
@@ -53,60 +54,40 @@ struct Mat4 {
     return r;
 }
 
-// --- Transpuesta ---
-// Intercambia filas por columnas: m[i][j] pasa a ser m[j][i].
-// Util para invertir matrices ortogonales (como las de rotacion pura).
-[[nodiscard]] constexpr Mat4 transpose(const Mat4& a) noexcept {
-    Mat4 r{};
-    for (int i = 0; i < 4; ++i) {
-        for (int j = 0; j < 4; ++j) {
-            r.m[i][j] = a.m[j][i];
-        }
-    }
-    return r;
-}
-
-// ============================================================================
-// Tarea 2: Matrices de Transformacion (Traslacion, Escala, Rotaciones)
-// ============================================================================
-// Almacenamiento row-major: m[fila][columna].
-// Con vectores columna (v' = M * v), la traslacion vive en la cuarta columna:
-//   m[0][3] = tx, m[1][3] = ty, m[2][3] = tz.
-
-[[nodiscard]] static constexpr Mat4 translation(const Vec3& t) noexcept {
+// Matriz de traslacion 3D en coordenadas homogeneas.
+[[nodiscard]] constexpr Mat4 T(const Vec3& offset) noexcept {
     Mat4 r = Mat4::identity();
-    r.m[0][3] = t.x;
-    r.m[1][3] = t.y;
-    r.m[2][3] = t.z;
+    r.m[0][3] = offset.x;
+    r.m[1][3] = offset.y;
+    r.m[2][3] = offset.z;
     return r;
 }
 
-[[nodiscard]] static constexpr Mat4 translation(float tx, float ty, float tz) noexcept {
-    return translation(Vec3{tx, ty, tz});
+[[nodiscard]] constexpr Mat4 T(float tx, float ty, float tz) noexcept {
+    return T(Vec3{tx, ty, tz});
 }
 
-[[nodiscard]] static constexpr Mat4 scaling(const Vec3& s) noexcept {
-    Mat4 r{};
-    r.m[0][0] = s.x;
-    r.m[1][1] = s.y;
-    r.m[2][2] = s.z;
-    r.m[3][3] = 1.0f;
+// Matriz de escala 3D respecto al origen.
+[[nodiscard]] constexpr Mat4 S(const Vec3& scale) noexcept {
+    Mat4 r = Mat4::identity();
+    r.m[0][0] = scale.x;
+    r.m[1][1] = scale.y;
+    r.m[2][2] = scale.z;
     return r;
 }
 
-[[nodiscard]] static constexpr Mat4 scaling(float sx, float sy, float sz) noexcept {
-    return scaling(Vec3{sx, sy, sz});
+[[nodiscard]] constexpr Mat4 S(float sx, float sy, float sz) noexcept {
+    return S(Vec3{sx, sy, sz});
 }
 
-[[nodiscard]] static constexpr Mat4 scaling(float uniformScale) noexcept {
-    return scaling(Vec3{uniformScale, uniformScale, uniformScale});
+[[nodiscard]] constexpr Mat4 S(float uniform) noexcept {
+    return S(Vec3{uniform, uniform, uniform});
 }
 
-// Rotacion alrededor del eje X (Pitch / Cabeceo)
-// Afecta los ejes Y (+adelante) y Z (+arriba)
-[[nodiscard]] inline Mat4 rotationX(float rad) noexcept {
-    const float c = std::cos(rad);
-    const float s = std::sin(rad);
+// Rotaciones elementales en radianes (regla de la mano derecha: +X derecha, +Y adelante, +Z arriba).
+[[nodiscard]] inline Mat4 Rx(float radians) noexcept {
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
     Mat4 r = Mat4::identity();
     r.m[1][1] = c;
     r.m[1][2] = -s;
@@ -115,11 +96,9 @@ struct Mat4 {
     return r;
 }
 
-// Rotacion alrededor del eje Y (Roll / Alabeo)
-// En nuestra convencion (+Y adelante), girar sobre Y hace rodar la nave
-[[nodiscard]] inline Mat4 rotationY(float rad) noexcept {
-    const float c = std::cos(rad);
-    const float s = std::sin(rad);
+[[nodiscard]] inline Mat4 Ry(float radians) noexcept {
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
     Mat4 r = Mat4::identity();
     r.m[0][0] = c;
     r.m[0][2] = s;
@@ -128,11 +107,9 @@ struct Mat4 {
     return r;
 }
 
-// Rotacion alrededor del eje Z (Yaw / Guiñada)
-// En nuestra convencion (+Z arriba), girar sobre Z orienta a izquierda/derecha
-[[nodiscard]] inline Mat4 rotationZ(float rad) noexcept {
-    const float c = std::cos(rad);
-    const float s = std::sin(rad);
+[[nodiscard]] inline Mat4 Rz(float radians) noexcept {
+    const float c = std::cos(radians);
+    const float s = std::sin(radians);
     Mat4 r = Mat4::identity();
     r.m[0][0] = c;
     r.m[0][1] = -s;
@@ -141,13 +118,26 @@ struct Mat4 {
     return r;
 }
 
-// Rotacion combinada de Euler: orden Z * X * Y (Yaw * Pitch * Roll)
-[[nodiscard]] inline Mat4 rotationEuler(float pitch, float yaw, float roll) noexcept {
-    return rotationZ(yaw) * rotationX(pitch) * rotationY(roll);
+// ============================================================================
+// Aportes Christian: Funciones adicionales del modulo de matematicas y camara
+// ============================================================================
+
+// --- Transpuesta ---
+// Intercambia filas por columnas: m[i][j] pasa a ser m[j][i].
+// Util para invertir matrices de rotacion pura (la transpuesta de una rotacion
+// es su inversa), lo cual es mucho mas rapido que calcular la inversa completa.
+[[nodiscard]] constexpr Mat4 transpose(const Mat4& a) noexcept {
+    Mat4 r{};
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j)
+            r.m[i][j] = a.m[j][i];
+    return r;
 }
 
-// Rotacion alrededor de un eje arbitrario normalizado (Formula de Rodrigues)
-[[nodiscard]] inline Mat4 rotationAxis(const Vec3& axis, float rad) noexcept {
+// --- Rotacion por eje arbitrario (Formula de Rodrigues) ---
+// Permite rotar alrededor de cualquier eje normalizado, no solo X/Y/Z.
+// Uso: girar asteroides con un eje de spin diagonal, animaciones de nave, etc.
+[[nodiscard]] inline Mat4 Raxis(const Vec3& axis, float rad) noexcept {
     const Vec3 a = normalize(axis);
     const float c = std::cos(rad);
     const float s = std::sin(rad);
@@ -157,97 +147,91 @@ struct Mat4 {
     r.m[0][0] = t * a.x * a.x + c;
     r.m[0][1] = t * a.x * a.y - s * a.z;
     r.m[0][2] = t * a.x * a.z + s * a.y;
-
     r.m[1][0] = t * a.x * a.y + s * a.z;
     r.m[1][1] = t * a.y * a.y + c;
     r.m[1][2] = t * a.y * a.z - s * a.x;
-
     r.m[2][0] = t * a.x * a.z - s * a.y;
     r.m[2][1] = t * a.y * a.z + s * a.x;
     r.m[2][2] = t * a.z * a.z + c;
-
     return r;
 }
 
-// ============================================================================
-// Tarea 3: Camara Libre / Matriz de Vista (LookAt)
-// ============================================================================
-// Convencion del motor: Mano derecha (+X derecha, +Y adelante, +Z arriba).
-// Para una camara mirando de 'eye' hacia 'target':
+// --- Rotacion combinada de Euler: Yaw(Z) * Pitch(X) * Roll(Y) ---
+// Envuelve Rx, Ry, Rz en un solo llamado comodo para orientar entidades.
+[[nodiscard]] inline Mat4 Reuler(float pitch, float yaw, float roll) noexcept {
+    return Rz(yaw) * Rx(pitch) * Ry(roll);
+}
+
+// --- LookAt: Matriz de Vista (Camara Libre) ---
+// Convierte el mundo para que se vea desde 'eye' mirando hacia 'target'.
+// Coordenadas del motor: +X derecha, +Y adelante, +Z arriba.
+// La camara libre del GDD requiere que el mouse controle yaw/pitch de forma
+// independiente del movimiento de la nave, lo cual se implementa en camera.hpp.
+//
+// Construccion:
 //   forward = normalize(target - eye)
-//   right   = normalize(cross(forward, up))
+//   right   = normalize(cross(forward, worldUp))
 //   trueUp  = cross(right, forward)
-// Matriz de vista = R^T * T(-eye)
-[[nodiscard]] inline Mat4 lookAt(const Vec3& eye, const Vec3& target, const Vec3& up = Vec3{0.0f, 0.0f, 1.0f}) noexcept {
+//   View = [ right   | -dot(right, eye)   ]
+//          [ trueUp  | -dot(trueUp, eye)  ]
+//          [ forward | -dot(forward, eye) ]
+//          [ 0  0  0 |  1                 ]
+[[nodiscard]] inline Mat4 lookAt(
+    const Vec3& eye,
+    const Vec3& target,
+    const Vec3& up = Vec3{0.0f, 0.0f, 1.0f}) noexcept
+{
     const Vec3 forward = normalize(target - eye);
     const Vec3 right   = normalize(cross(forward, up));
     const Vec3 trueUp  = cross(right, forward);
 
     Mat4 v{};
-    // Fila 0: eje X de camara (derecha)
-    v.m[0][0] = right.x;
-    v.m[0][1] = right.y;
-    v.m[0][2] = right.z;
-    v.m[0][3] = -dot(right, eye);
-
-    // Fila 1: eje Z de camara (arriba en pantalla)
-    v.m[1][0] = trueUp.x;
-    v.m[1][1] = trueUp.y;
-    v.m[1][2] = trueUp.z;
-    v.m[1][3] = -dot(trueUp, eye);
-
-    // Fila 2: eje hacia adelante (profundidad de vista)
-    v.m[2][0] = forward.x;
-    v.m[2][1] = forward.y;
-    v.m[2][2] = forward.z;
-    v.m[2][3] = -dot(forward, eye);
-
+    v.m[0][0] = right.x;    v.m[0][1] = right.y;    v.m[0][2] = right.z;    v.m[0][3] = -dot(right,   eye);
+    v.m[1][0] = trueUp.x;   v.m[1][1] = trueUp.y;   v.m[1][2] = trueUp.z;   v.m[1][3] = -dot(trueUp,  eye);
+    v.m[2][0] = forward.x;  v.m[2][1] = forward.y;  v.m[2][2] = forward.z;  v.m[2][3] = -dot(forward, eye);
     v.m[3][3] = 1.0f;
     return v;
 }
 
-// ============================================================================
-// Tarea 4: Proyeccion en Perspectiva
-// ============================================================================
-// Mapea la piramide de vision (frustum) al espacio de recorte (Clip Space).
-// Z-Buffer estandar del motor: rango [0.0f, 1.0f], donde 0 es near y 1 es far.
-// Parámetros:
-//   fovRad: campo de vision vertical/diagonal en radianes
-//   aspect: relacion de aspecto (ancho / alto de pantalla)
-//   nearPlane: distancia al plano cercano (> 0)
-//   farPlane: distancia al plano lejano (> nearPlane)
-[[nodiscard]] inline Mat4 perspective(float fovRad, float aspect, float nearPlane, float farPlane) noexcept {
-    const float tanHalfFov = std::tan(fovRad * 0.5f);
-    const float f = 1.0f / tanHalfFov;
+// --- Proyeccion en Perspectiva ---
+// Mapea la piramide de vision (frustum) a Espacio Clip.
+// Z-Buffer del motor: [0.0f, 1.0f] donde 0 = near, 1 = far (contrato Framebuffer).
+// La 'w' resultante guarda la profundidad de vista para la division perspectiva.
+[[nodiscard]] inline Mat4 perspective(
+    float fovRad,
+    float aspect,
+    float nearPlane,
+    float farPlane) noexcept
+{
+    const float f     = 1.0f / std::tan(fovRad * 0.5f);
     const float range = farPlane - nearPlane;
 
     Mat4 p{};
     p.m[0][0] = f / aspect;
     p.m[1][1] = f;
-    // Mapeo de profundidad a [0, 1] respetando el Z-buffer
-    p.m[2][2] = farPlane / range;
+    p.m[2][2] = farPlane / range;                        // profundidad -> [0, 1]
     p.m[2][3] = -(farPlane * nearPlane) / range;
-    // Guarda la profundidad en w para la division de perspectiva posterior
-    p.m[3][2] = 1.0f;
+    p.m[3][2] = 1.0f;                                    // copia z -> w para division perspectiva
     p.m[3][3] = 0.0f;
     return p;
 }
 
-// Representa una transformacion local completa de entidad (Modelo -> Mundo)
+// --- Transform: Transformacion local completa de una entidad (Modelo -> Mundo) ---
+// Encapsula posicion, rotacion (Euler) y escala en una sola estructura.
+// La composicion es: T * Rz(yaw) * Rx(pitch) * Ry(roll) * S
+// (traslacion al final = objeto se escala y rota alrededor de su propio origen)
 struct Transform {
     Vec3 position{0.0f, 0.0f, 0.0f};
-    Vec3 rotation{0.0f, 0.0f, 0.0f}; // pitch (X), yaw (Z), roll (Y) en radianes
+    Vec3 rotation{0.0f, 0.0f, 0.0f};  // {pitch (X), yaw (Z), roll (Y)} en radianes
     Vec3 scale{1.0f, 1.0f, 1.0f};
 
     [[nodiscard]] Mat4 toMatrix() const noexcept {
-        return translation(position) *
-               rotationZ(rotation.z) *
-               rotationX(rotation.x) *
-               rotationY(rotation.y) *
-               scaling(scale);
+        return T(position) * Reuler(rotation.x, rotation.z, rotation.y) * S(scale);
     }
 };
 
 }  // namespace ast
 
-// Responsable: Christian | Base: MaxAl
+// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:09:00 -05:00
+// Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-23 11:39:00 -05:00
+// Aporte: Christian | Agente: Antigravity | Fecha: 2026-11-30

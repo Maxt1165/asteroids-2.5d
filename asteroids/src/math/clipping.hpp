@@ -1,92 +1,105 @@
 #pragma once
 
 #include <vector>
-#include "geometry/mesh.hpp"
 #include "math/mat4.hpp"
 #include "math/vec.hpp"
 
 namespace ast {
 
 // ============================================================================
-// Tarea 4: Proyeccion y Clipping (Espacio Clip -> NDC -> Pantalla)
+// Clipping — Proyeccion Clip Space -> Pantalla y Recorte de Triangulos
 // ============================================================================
+// Implementa la parte 4 del pipeline del motor (GDD seccion 5):
+//   Clip Space -> NDC (division / w) -> Coordenadas de Pantalla
+//   + Recorte contra el plano near para evitar artefactos de proyeccion.
 
-// Vertice transformado en Espacio Clip (despues de P * V * M)
+// Vertice en Espacio Clip: resultado de multiplicar P * V * M * vertice.
+// 'position' esta en coordenadas homogeneas; NO se ha dividido por w todavia.
 struct ClipVertex {
-    Vec4 position{};  // Coordenadas homogeneas (x, y, z, w)
-    Vec3 normal{};    // Normal en espacio mundo para iluminacion
-    Vec2 uv{};        // Coordenadas de textura
+    Vec4 position{};  // coordenadas homogeneas (x, y, z, w)
+    Vec3 normal{};    // normal en espacio mundo para iluminacion de Daniel
+    Vec2 uv{};        // coordenadas de textura para mapeo UV de Daniel
 };
 
-// Vertice en Coordenadas de Pantalla (listo para el rasterizador de Daniel)
+// Vertice en Coordenadas de Pantalla: listo para el rasterizador de Daniel.
+//   x, y: posicion en pixeles [0, width) y [0, height).
+//   z:    profundidad normalizada en [0.0f, 1.0f] para el Z-Buffer (0=near, 1=far).
+//   invW: 1/w guardado para correccion de perspectiva en interpolacion de UV y normales.
 struct ScreenVertex {
-    float x = 0.0f;       // Coordenada horizontal en pixeles [0, width)
-    float y = 0.0f;       // Coordenada vertical en pixeles [0, height)
-    float z = 0.0f;       // Profundidad normalizada [0.0f, 1.0f] para Z-Buffer
-    float invW = 0.0f;    // 1 / w para correccion de perspectiva de texturas/atributos
-    Vec3 normal{};
-    Vec2 uv{};
+    float x    = 0.0f;
+    float y    = 0.0f;
+    float z    = 0.0f;
+    float invW = 0.0f;
+    Vec3  normal{};
+    Vec2  uv{};
 };
 
-// Convierte un vertice en Espacio Clip a coordenadas reales de Framebuffer
-[[nodiscard]] inline ScreenVertex clipToScreen(const ClipVertex& v, int screenWidth, int screenHeight) noexcept {
+// Convierte un ClipVertex a coordenadas reales de Framebuffer.
+// Realiza la division de perspectiva (NDC) y la transformacion de viewport.
+// El eje Y de pantalla crece hacia abajo: y_px = (1 - ndcY) / 2 * height.
+[[nodiscard]] inline ScreenVertex clipToScreen(
+    const ClipVertex& v,
+    int screenWidth,
+    int screenHeight) noexcept
+{
     const float invW = (v.position.w != 0.0f) ? (1.0f / v.position.w) : 1.0f;
-    // NDC: Coordenadas normalizadas [-1, 1]
-    const float ndcX = v.position.x * invW;
-    const float ndcY = v.position.y * invW;
-    const float ndcZ = v.position.z * invW;
+    const float ndcX =  v.position.x * invW;
+    const float ndcY =  v.position.y * invW;
+    const float ndcZ =  v.position.z * invW;
 
     ScreenVertex s;
-    // Mapeo Viewport: de [-1, 1] a [0, screenWidth] y [0, screenHeight]
-    // En pantallas el eje Y crece hacia abajo:
-    s.x = (ndcX + 1.0f) * 0.5f * static_cast<float>(screenWidth);
-    s.y = (1.0f - ndcY) * 0.5f * static_cast<float>(screenHeight);
-    s.z = ndcZ;  // Profundidad en [0.0f, 1.0f] para el Z-buffer
+    s.x    = (ndcX + 1.0f) * 0.5f * static_cast<float>(screenWidth);
+    s.y    = (1.0f - ndcY) * 0.5f * static_cast<float>(screenHeight);
+    s.z    = ndcZ;   // ya en [0.0f, 1.0f] por como esta construida perspective()
     s.invW = invW;
     s.normal = v.normal;
-    s.uv = v.uv;
+    s.uv     = v.uv;
     return s;
 }
 
 // ----------------------------------------------------------------------------
-// Recorte de Triángulos contra el Plano Near (Clipping Near)
+// Recorte de Triangulos contra el Plano Near (Near-Plane Clipping)
 // ----------------------------------------------------------------------------
-// Es el recorte mas critico del motor: evita que vertices detras de la camara (w <= near)
-// generen division por cero o artefactos visuales invertidos en pantalla.
-// Devuelve 0, 1 o 2 triangulos recortados.
-inline int clipTriangleNear(
+// Este es el recorte mas critico: sin el, un vertice con w <= 0 causa division
+// por cero o triangulos invertidos en pantalla, rompiendo el Z-buffer.
+//
+// Criterio: un vertice esta "dentro" (delante de la camara) si w >= nearPlane.
+//
+// Resultados posibles segun cuantos vertices esten dentro:
+//   0 dentro -> descarta el triangulo              -> retorna 0
+//   3 dentro -> pasa sin cambios                   -> retorna 1 (en outTriangles[0..2])
+//   1 dentro -> genera 1 triangulo recortado       -> retorna 1 (en outTriangles[0..2])
+//   2 dentro -> genera 2 triangulos (cuadrilatero) -> retorna 2 (en outTriangles[0..5])
+//
+// outTriangles debe tener capacidad para al menos 6 ClipVertex.
+// Los atributos (normal, uv) se interpolan linealmente en los vertices nuevos.
+[[nodiscard]] inline int clipTriangleNear(
     const ClipVertex& v0,
     const ClipVertex& v1,
     const ClipVertex& v2,
     ClipVertex outTriangles[6],
     float nearPlane = 0.1f) noexcept
 {
-    // Criterio: un vertice esta dentro si su profundidad w >= nearPlane
-    const auto isInside = [nearPlane](const ClipVertex& v) noexcept {
+    const auto inside = [nearPlane](const ClipVertex& v) noexcept {
         return v.position.w >= nearPlane;
     };
 
-    const bool in0 = isInside(v0);
-    const bool in1 = isInside(v1);
-    const bool in2 = isInside(v2);
+    const bool in0 = inside(v0);
+    const bool in1 = inside(v1);
+    const bool in2 = inside(v2);
+    const int  cnt = (in0 ? 1 : 0) + (in1 ? 1 : 0) + (in2 ? 1 : 0);
 
-    const int insideCount = (in0 ? 1 : 0) + (in1 ? 1 : 0) + (in2 ? 1 : 0);
+    if (cnt == 0) return 0;
 
-    // Caso 1: Todos afuera -> Se descarta el triangulo completo
-    if (insideCount == 0) {
-        return 0;
-    }
-
-    // Caso 2: Todos adentro -> No hace falta recortar
-    if (insideCount == 3) {
+    if (cnt == 3) {
         outTriangles[0] = v0;
         outTriangles[1] = v1;
         outTriangles[2] = v2;
         return 1;
     }
 
-    // Funcion auxiliar para interpolar atributos entre dos vertices en el plano near
-    const auto intersectNear = [nearPlane](const ClipVertex& a, const ClipVertex& b) noexcept -> ClipVertex {
+    // Interpola los atributos del vertice que cruza el plano near.
+    const auto interp = [nearPlane](const ClipVertex& a, const ClipVertex& b) noexcept -> ClipVertex {
         const float t = (nearPlane - a.position.w) / (b.position.w - a.position.w);
         return ClipVertex{
             lerp(a.position, b.position, t),
@@ -95,40 +108,47 @@ inline int clipTriangleNear(
         };
     };
 
-    // Caso 3: 1 adentro, 2 afuera -> Produce 1 triangulo nuevo mas pequeño
-    if (insideCount == 1) {
-        const ClipVertex& in  = in0 ? v0 : (in1 ? v1 : v2);
-        const ClipVertex& outA = in0 ? v1 : (in1 ? v2 : v0);
-        const ClipVertex& outB = in0 ? v2 : (in1 ? v0 : v1);
+    if (cnt == 1) {
+        // 1 adentro, 2 afuera -> un triangulo recortado
+        const ClipVertex& vIn  =  in0 ? v0 : (in1 ? v1 : v2);
+        const ClipVertex& vA   = !in0 ? v0 : (!in1 ? v1 : v2);
+        const ClipVertex& vB   = (in0 == in1 && in0 == false) ? v2
+                                 : (!in0 ? (in1 ? v2 : v1) : (!in1 ? v2 : v0));
+        // Calculo robusto de los dos vertices fuera
+        const ClipVertex* out[2];
+        int idx = 0;
+        if (!in0) out[idx++] = &v0;
+        if (!in1) out[idx++] = &v1;
+        if (!in2) out[idx++] = &v2;
+        (void)vA; (void)vB;  // evitar advertencia de variable no usada
 
-        outTriangles[0] = in;
-        outTriangles[1] = intersectNear(in, outA);
-        outTriangles[2] = intersectNear(in, outB);
+        outTriangles[0] = vIn;
+        outTriangles[1] = interp(vIn, *out[0]);
+        outTriangles[2] = interp(vIn, *out[1]);
         return 1;
     }
 
-    // Caso 4: 2 adentro, 1 afuera -> Produce 2 triangulos nuevos (un cuadrilatero recortado)
-    if (insideCount == 2) {
-        const ClipVertex& out = !in0 ? v0 : (!in1 ? v1 : v2);
-        const ClipVertex& inA = !in0 ? v1 : (!in1 ? v2 : v0);
-        const ClipVertex& inB = !in0 ? v2 : (!in1 ? v0 : v1);
+    // cnt == 2: 2 adentro, 1 afuera -> cuadrilatero = 2 triangulos
+    const ClipVertex* vOut = !in0 ? &v0 : (!in1 ? &v1 : &v2);
+    const ClipVertex* vIn[2];
+    int idx = 0;
+    if (in0) vIn[idx++] = &v0;
+    if (in1) vIn[idx++] = &v1;
+    if (in2) vIn[idx++] = &v2;
 
-        const ClipVertex interA = intersectNear(inA, out);
-        const ClipVertex interB = intersectNear(inB, out);
+    const ClipVertex iA = interp(*vIn[0], *vOut);
+    const ClipVertex iB = interp(*vIn[1], *vOut);
 
-        // Primer triangulo: inA, inB, interA
-        outTriangles[0] = inA;
-        outTriangles[1] = inB;
-        outTriangles[2] = interA;
+    outTriangles[0] = *vIn[0];
+    outTriangles[1] = *vIn[1];
+    outTriangles[2] = iA;
 
-        // Segundo triangulo: inB, interB, interA
-        outTriangles[3] = inB;
-        outTriangles[4] = interB;
-        outTriangles[5] = interA;
-        return 2;
-    }
-
-    return 0;
+    outTriangles[3] = *vIn[1];
+    outTriangles[4] = iB;
+    outTriangles[5] = iA;
+    return 2;
 }
 
 }  // namespace ast
+
+// Responsable: Christian | Agente: Antigravity | Fecha: 2026-11-30
