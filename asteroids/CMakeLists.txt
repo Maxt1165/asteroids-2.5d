@@ -17,11 +17,13 @@ if(NOT raylib_FOUND)
     FetchContent_MakeAvailable(raylib)
 endif()
 
+add_subdirectory(src/core)
+
 add_executable(asteroids main.cpp)
 target_compile_features(asteroids PRIVATE cxx_std_20)
 set_target_properties(asteroids PROPERTIES CXX_EXTENSIONS OFF)
 target_include_directories(asteroids PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(asteroids PRIVATE raylib)
+target_link_libraries(asteroids PRIVATE ast_core)
 
 if(MINGW)
     target_link_options(asteroids PRIVATE -static)
@@ -30,3 +32,4 @@ endif()
 add_subdirectory(pruebaMallas)
 
 # Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 14:52:00 -05:00
+# Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-05 02:03:00 -05:00

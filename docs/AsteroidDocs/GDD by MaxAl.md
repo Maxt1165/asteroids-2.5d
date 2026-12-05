@@ -22,11 +22,12 @@ El MVP contempla un único modo de juego estructurado en **3 sectores + sala de 
 2. **Sector de Jefe Final:** El agujero de gusano del tercer sector lleva a una arena exclusiva contra el jefe final.
 3. **Escape:** Al derrotar al jefe, se abre el agujero de gusano final hacia el planeta destino (victoria).
 
-| Prioridad | Elementos incluidos |
-| :--- | :--- |
-| **Must Have (MVP)** | Movimiento 3D con inercia residual, cámara libre (`WASD + mouse`), disparo láser automático desde torretas, asteroides procedurales con empuje al destruirse, enemigos 2D (*billboarding* esférico), barreras visibles del mapa, sistema de mejoras por nivel, 3 sectores + jefe, HUD 2D básico. |
-| **Should Have** | Entidades interactivas / tienda en el mapa (estilo Meowth en PokéBonk), habilidades *Ultimate*, variedad de patrones de ataque desbloqueables. |
-| **Out of Scope (Post-MVP)** | Mecánica de embestida/*dash*, segundo modo de juego, colisiones físicas entre fragmentos de asteroides destruidos. |
+| Prioridad                   | Elementos incluidos                                                                                                                                                                                                                                                                              |
+| :-------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Must Have (MVP)**         | Movimiento 3D con inercia residual, cámara libre (`WASD + mouse`), disparo láser automático desde torretas, asteroides procedurales con empuje al destruirse, enemigos 2D (*billboarding* esférico), barreras visibles del mapa, sistema de mejoras por nivel, 3 sectores + jefe, HUD 2D básico. |
+| **Should Have**             | Entidades interactivas / tienda en el mapa (estilo Meowth en PokéBonk), habilidades *Ultimate*, variedad de patrones de ataque desbloqueables.                                                                                                                                                   |
+| **Out of Scope (Post-MVP)** | Mecánica de embestida/*dash*, segundo modo de juego, colisiones físicas entre fragmentos de asteroides destruidos.                                                                                                                                                                               |
+|                             |                                                                                                                                                                                                                                                                                                  |
 
 ## 3. Núcleo de Gameplay y Mecánicas
 
