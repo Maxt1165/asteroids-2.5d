@@ -19,4 +19,24 @@
 ### Evidencia de ejecución
 ![Prototipo de Billboarding Esférico y Colisión Esfera-Esfera](../assets/PrototipoBillboard.png)
 
+
+## Hito 2 — Módulo `systems/`: Física de Nave, Doble Torreta y Power-Ups
+- **Fecha:** 2026-12-06
+- **Responsable:** Gabriel Rivas (Gabo)
+- **Rama / Commit:** `feature/gabo-prototipo-billboard` (`792eb77`)
+- **Archivos agregados/modificados:**
+  - `asteroids/src/systems/entities.hpp`
+  - `asteroids/src/systems/prueba_entities.cpp`
+  - `asteroids/CMakeLists.txt` (nuevo target `prueba_entities`)
+
+### Implementación realizada
+1. **Física de la Nave (`NaveJugador`):** Empuje 3D sincronizado con la orientación de cabina (`yaw`, `pitch`), velocidad máxima y desaceleración exponencial suave (*inercia residual*) al soltar propulsores.
+2. **Doble Torreta Superior:** Disparo alternado desde las dos torretas superiores (`offsetTorretaIzq` / `offsetTorretaDer`) con soporte para modo simultáneo.
+3. **Ciclo de Entidades y Colisiones:** Integración de `ast::BoundingSphere` y `ast::checkSphereSphere` para proyectiles, asteroides en 3 escalas (`Grande`, `Mediano`, `Pequeno`) con fragmentación en dos rocas menores y envoltura espacial (*wrap-around*).
+4. **Sistema de Power-Ups:** Implementación de **Reparación** (`+35` vida), **Escudo** (`+40` escudo) y **Cadencia Rápida** (`8s` al doble de velocidad de disparo), con caída aleatoria al destruir asteroides.
+
+### Validación
+- Captura de referencia: `![[hito2_systems.png]]`
+- Pruebas unitarias automatizadas (`ejecutarPruebasUnitarias()`) superadas mediante aserciones.
+- Validación visual e interactiva en `prueba_entities.exe` usando `ast::Motor` y `ast::Framebuffer`.
 <!-- Responsable: Gabo | Agente: Gemini | Modelo: Gemini | Fecha: 2026-12-06 03:00:00 -05:00 -->
