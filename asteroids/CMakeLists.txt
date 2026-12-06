@@ -31,5 +31,11 @@ endif()
 
 add_subdirectory(pruebaMallas)
 
+add_executable(prueba_billboard src/systems/prueba_billboard.cpp)
+target_compile_features(prueba_billboard PRIVATE cxx_std_20)
+set_target_properties(prueba_billboard PROPERTIES CXX_EXTENSIONS OFF)
+target_include_directories(prueba_billboard PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(prueba_billboard PRIVATE ast_core)
+
 # Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 14:52:00 -05:00
 # Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-05 02:03:00 -05:00
