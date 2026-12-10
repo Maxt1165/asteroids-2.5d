@@ -95,7 +95,7 @@ Implementado en `asteroids/src/geometry/AsteroidGenerator.hpp` y `asteroids/src/
 
 ## 5. Pipeline del Motor Gráfico
 
-```mermaid:
+```mermaid
 flowchart TB
     subgraph F1 ["1. Geometría y Espacio"]
         direction LR
@@ -127,13 +127,13 @@ flowchart TB
     end
 
     F1 --> F2 --> F3
-````
+```
 
 ## 6. Contratos Técnicos entre Módulos
 
 > [!warning] Regla de integración
 > 
-> Ningún módulo debe depender de la implementación interna de otro. Todos se comunican mediante estructuras de datos compartidas (`Math`, `Mesh`, `Framebuffer`, `Entity`). Todo esto se puede consultar en [[Contratos by MaxAl]]
+> Ningún módulo debe depender de la implementación interna de otro. Todos se comunican mediante estructuras de datos compartidas (`Math`, `Mesh`, `Framebuffer`, `Entity`). Todo esto se puede consultar en [[diseño/Contratos by MaxAl|Contratos]] y [[diseño/Decisiones de diseño by MaxAl|Decisiones de diseño]].
 
 1. **Matemáticas (`Christian`) $\rightarrow$ Todos:** Provee `Vec2`, `Vec3`, `Vec4`, `Mat4`, operaciones vectoriales/matriciales, matriz de vista (cámara libre), matriz de proyección y _clipping_.
 2. **Geometría (`Max`) $\rightarrow$ Renderizado (`Daniel`):** Entrega estructuras `Mesh` estandarizadas (`std::vector<Vec3> vertices`, `std::vector<Face> faces`, `normales`, `UVs`) tanto desde `.obj` como desde el generador procedural de asteroides
@@ -144,3 +144,4 @@ flowchart TB
 La delegación de responsabilidades, los entregables por integrante y el checklist de arranque se gestionan en [[Tablón de tareas by MaxAl|Tablón de tareas]].
 
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-09 19:57:00 -05:00 -->
