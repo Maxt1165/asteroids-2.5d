@@ -64,7 +64,7 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 
 ### Max — Arte (*Spritesheets*), Diseño de Balance, Progresión e Integración (`assets/`, `GDD`, `systems/`, `main.cpp`)
 - [ ] **Arte (`asteroids/assets/sprites/`):** Crear *spritesheets* *pixel art* en **tira horizontal PNG** (con transparencia) para: 2 tipos de enemigos (2–4 frames), proyectil enemigo, orbe de XP/*power-up*, agujero de gusano, jefe final e íconos básicos del HUD (`frameCount = 1` para estáticos).
-- [ ] **Diseño (`docs/AsteroidDocs/GDD by MaxAl.md`):** Cerrar una tabla concreta con objetivos de los 3 sectores, lista de 4–6 tarjetas de mejora (con valores numéricos) y estadísticas base del jefe.
+- [x] **Diseño (`docs/AsteroidDocs/GDD by MaxAl.md`):** Cerrar una tabla concreta con objetivos de los 3 sectores, lista de 4–6 tarjetas de mejora (con valores numéricos) y estadísticas base del jefe.
 - [ ] **C++ (`asteroids/src/systems/progression.hpp/.cpp`):** Implementar lógica de **3 sectores + sala de jefe** (objetivo de sector, aparición de agujero de gusano, transición y victoria), sistema de **XP / subida de nivel / tarjetas de mejora** y director de escalado de dificultad.
 - [ ] **C++ (`asteroids/main.cpp`):** Orquestar la escena principal integrando los 5 módulos (`core`, `math`, `geometry`, `render`, `systems`) y pruebas de extremo a extremo.
 
@@ -90,3 +90,4 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:22:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-09 20:09:40 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-09 20:52:42 -05:00 -->
