@@ -53,5 +53,19 @@ target_include_directories(prueba_hud_anim PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/
 target_link_libraries(prueba_hud_anim PRIVATE ast_core)
 
 
+
+add_executable(prueba_render
+    src/render/prueba_render.cpp
+    src/render/rasterizer.cpp
+    src/geometry/AsteroidGenerator.cpp
+)
+target_compile_features(prueba_render PRIVATE cxx_std_20)
+set_target_properties(prueba_render PROPERTIES CXX_EXTENSIONS OFF)
+target_include_directories(prueba_render PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(prueba_render PRIVATE ast_core)
+
+
+
+
 # Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 14:52:00 -05:00
 # Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-05 02:03:00 -05:00
