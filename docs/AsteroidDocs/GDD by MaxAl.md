@@ -51,7 +51,7 @@ El MVP contempla un único modo de juego estructurado en **3 sectores** con enfr
 - **Escalado de dificultad:** La vida de asteroides y enemigos escala progresivamente, pero a un ritmo menor que la curva de poder del jugador (pudiendo alcanzarlo si el jugador progresa lento o llega a su tope).
 - **Experiencia y curva de niveles:**
   - **XP base inicial:** Asteroide `5 XP`; enemigo `3 XP`. El XP otorgado por los enemigos escala al mismo ritmo que su vida, ratio de aparición y daño.
-  - **Progresión de nivel:** Nivel `1 → 2` requiere `20 XP`. La curva de XP requerida por nivel sigue un crecimiento **logarítmico** (avance rápido en los primeros niveles y más lento en niveles altos, con factor de escala por calibrar en pruebas).
+  - **Progresión de nivel:** Nivel `1 → 2` requiere `20 XP`. La curva de XP requerida por nivel sigue un crecimiento **exponencial** (niveles iniciales rápidos y requisito creciente conforme avanza, con factor de crecimiento por calibrar en pruebas).
 
 #### Sectores y condición de avance
 
@@ -186,4 +186,4 @@ La delegación de responsabilidades, los entregables por integrante y el checkli
 
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-09 19:57:00 -05:00 -->
-<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-09 20:38:59 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-09 20:56:50 -05:00 -->
