@@ -28,12 +28,15 @@ target_compile_features(ast_geometry PUBLIC cxx_std_20)
 set_target_properties(ast_geometry PROPERTIES CXX_EXTENSIONS OFF)
 target_include_directories(ast_geometry PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
-# Modulos solo-cabecera por ahora; cambiar INTERFACE a STATIC al agregar .cpp propios
-# (sin incluir los ejecutables independientes prueba_*.cpp).
-add_library(ast_render INTERFACE)
-target_compile_features(ast_render INTERFACE cxx_std_20)
-target_include_directories(ast_render INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+add_library(ast_render STATIC
+    src/render/rasterizer.cpp
+)
+target_compile_features(ast_render PUBLIC cxx_std_20)
+set_target_properties(ast_render PROPERTIES CXX_EXTENSIONS OFF)
+target_include_directories(ast_render PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
+# Modulo solo-cabecera por ahora; cambiar INTERFACE a STATIC al agregar .cpp propios
+# (sin incluir los ejecutables independientes prueba_*.cpp).
 add_library(ast_systems INTERFACE)
 target_compile_features(ast_systems INTERFACE cxx_std_20)
 target_include_directories(ast_systems INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -89,3 +92,4 @@ target_link_libraries(prueba_render PRIVATE ast_core)
 # Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 14:52:00 -05:00
 # Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-05 02:03:00 -05:00
 # Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:22:41 -05:00
+# Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 16:18:17 -05:00

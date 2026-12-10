@@ -128,7 +128,7 @@ int main() {
         }
         if (entrada.interactuarPulsado) {
             motor.establecerCursorCapturado(!motor.cursorCapturado());
-            std::cout << "[core] Interaccion (clic izquierdo) | Cursor capturado: "
+            std::cout << "[core] Interaccion (clic derecho) | Cursor capturado: "
                       << (motor.cursorCapturado() ? "SI" : "NO") << "\n";
         }
 
@@ -175,3 +175,4 @@ int main() {
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:09:43 -05:00
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:20:22 -05:00
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 00:28:07 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 17:04:06 -05:00

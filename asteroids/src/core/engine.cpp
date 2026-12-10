@@ -104,9 +104,9 @@ void Motor::procesarFotograma(EstadoEntrada& salidaEntrada, EstadoTiempo& salida
         entrada.mover.y /= longitud;
     }
 
-    entrada.interactuarPulsado = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    entrada.interactuarPulsado = IsMouseButtonPressed(MOUSE_BUTTON_RIGHT);
     entrada.cursorCapturado = impl_->cursorCapturado;
-    entrada.miradaActiva = impl_->cursorCapturado || IsMouseButtonDown(MOUSE_BUTTON_RIGHT);
+    entrada.miradaActiva = impl_->cursorCapturado || IsMouseButtonDown(MOUSE_BUTTON_LEFT);
     if (entrada.miradaActiva) {
         const Vector2 delta = GetMouseDelta();
         entrada.deltaMirada = Vec2{delta.x, delta.y};
@@ -195,3 +195,4 @@ const ConfiguracionMotor& Motor::configuracion() const noexcept {
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:09:43 -05:00
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:17:52 -05:00
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 00:28:07 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 17:04:06 -05:00
