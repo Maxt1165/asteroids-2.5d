@@ -3,7 +3,9 @@
 #include <cmath>
 #include <iostream>
 
+#include "core/asset_loader.hpp"
 #include "core/engine.hpp"
+#include "core/game_state.hpp"
 #include "geometry/mesh.hpp"
 #include "math/mat4.hpp"
 #include "math/vec.hpp"
@@ -56,6 +58,29 @@ void ejecutarAsercionesContrato() {
     assert(fb.depth[fb.pixelIndex(3, 1)] == 1.0f);
 }
 
+void ejecutarAsercionesCore() {
+    // 1. Validar maquina de estados y transiciones permitidas/rechazadas.
+    ast::MaquinaEstados estados;
+    assert(estados.actual() == ast::EstadoJuego::Menu);
+    assert(!estados.cambiarA(ast::EstadoJuego::Menu));
+    assert(!estados.cambiarA(ast::EstadoJuego::Pausa));
+    assert(estados.cambiarA(ast::EstadoJuego::Jugando));
+    assert(estados.anterior() == ast::EstadoJuego::Menu);
+    assert(estados.cambiarA(ast::EstadoJuego::SeleccionMejora));
+    assert(!estados.cambiarA(ast::EstadoJuego::Victoria));
+    assert(estados.cambiarA(ast::EstadoJuego::Jugando));
+    assert(estados.cambiarA(ast::EstadoJuego::Pausa));
+    assert(estados.cambiarA(ast::EstadoJuego::Jugando));
+    assert(estados.cambiarA(ast::EstadoJuego::Victoria));
+    assert(estados.cambiarA(ast::EstadoJuego::Menu));
+
+    // 2. Validar carga segura de PNG ante rutas vacias o inexistentes.
+    const ast::SpriteTexture vacia = ast::cargarSpritePNG("");
+    assert(vacia.width == 0 && vacia.height == 0 && vacia.pixels.empty());
+    const ast::SpriteTexture inexistente = ast::cargarSpritePNG("assets/no_existe_123.png");
+    assert(inexistente.width == 0 && inexistente.height == 0 && inexistente.pixels.empty());
+}
+
 void dibujarRectanguloRelleno(ast::Framebuffer& fb, int x0, int y0, int ancho, int alto, ast::Color color) {
     for (int y = y0; y < y0 + alto; ++y) {
         for (int x = x0; x < x0 + ancho; ++x) {
@@ -70,6 +95,7 @@ void dibujarRectanguloRelleno(ast::Framebuffer& fb, int x0, int y0, int ancho, i
 
 int main() {
     ejecutarAsercionesContrato();
+    ejecutarAsercionesCore();
 
     ast::ConfiguracionMotor configuracion;
     ast::Motor motor(configuracion);
@@ -97,8 +123,13 @@ int main() {
             pausado = !pausado;
             std::cout << "[core] Pausa: " << (pausado ? "ACTIVADA" : "DESACTIVADA") << "\n";
         }
+        if (entrada.opcionMejora != 0) {
+            std::cout << "[core] Opcion de mejora pulsada: " << entrada.opcionMejora << "\n";
+        }
         if (entrada.interactuarPulsado) {
-            std::cout << "[core] Interaccion (clic izquierdo)\n";
+            motor.establecerCursorCapturado(!motor.cursorCapturado());
+            std::cout << "[core] Interaccion (clic izquierdo) | Cursor capturado: "
+                      << (motor.cursorCapturado() ? "SI" : "NO") << "\n";
         }
 
         if (!pausado) {
@@ -120,6 +151,7 @@ int main() {
             std::cout << "[core] FPS=" << tiempo.fps
                       << " dt=" << tiempo.deltaSegundos << "s"
                       << " mover=(" << entrada.mover.x << ", " << entrada.mover.y << ")"
+                      << " vertical=" << entrada.vertical
                       << " mirada=(" << entrada.deltaMirada.x << ", " << entrada.deltaMirada.y << ")\n";
         }
 
@@ -140,3 +172,6 @@ int main() {
 // Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 15:09:00 -05:00
 // Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-23 11:39:00 -05:00
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-05 02:49:00 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:09:43 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:20:22 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 00:28:07 -05:00
