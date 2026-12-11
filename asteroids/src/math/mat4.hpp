@@ -222,7 +222,7 @@ struct Mat4 {
 // (traslacion al final = objeto se escala y rota alrededor de su propio origen)
 struct Transform {
     Vec3 position{0.0f, 0.0f, 0.0f};
-    Vec3 rotation{0.0f, 0.0f, 0.0f};  // {pitch (X), yaw (Z), roll (Y)} en radianes
+    Vec3 rotation{0.0f, 0.0f, 0.0f};  // {rotX (pitch), rotY (roll), rotZ (yaw)} en radianes
     Vec3 scale{1.0f, 1.0f, 1.0f};
 
     [[nodiscard]] Mat4 toMatrix() const noexcept {

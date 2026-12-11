@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <vector>
 #include "math/mat4.hpp"
 #include "math/vec.hpp"
@@ -100,7 +101,8 @@ struct ScreenVertex {
 
     // Interpola los atributos del vertice que cruza el plano near.
     const auto interp = [nearPlane](const ClipVertex& a, const ClipVertex& b) noexcept -> ClipVertex {
-        const float t = (nearPlane - a.position.w) / (b.position.w - a.position.w);
+        const float denom = b.position.w - a.position.w;
+        const float t = (std::fabs(denom) > 1e-8f) ? (nearPlane - a.position.w) / denom : 0.0f;
         return ClipVertex{
             lerp(a.position, b.position, t),
             normalize(lerp(a.normal, b.normal, t)),
@@ -109,43 +111,34 @@ struct ScreenVertex {
     };
 
     if (cnt == 1) {
-        // 1 adentro, 2 afuera -> un triangulo recortado
-        const ClipVertex& vIn  =  in0 ? v0 : (in1 ? v1 : v2);
-        const ClipVertex& vA   = !in0 ? v0 : (!in1 ? v1 : v2);
-        const ClipVertex& vB   = (in0 == in1 && in0 == false) ? v2
-                                 : (!in0 ? (in1 ? v2 : v1) : (!in1 ? v2 : v0));
-        // Calculo robusto de los dos vertices fuera
-        const ClipVertex* out[2];
-        int idx = 0;
-        if (!in0) out[idx++] = &v0;
-        if (!in1) out[idx++] = &v1;
-        if (!in2) out[idx++] = &v2;
-        (void)vA; (void)vB;  // evitar advertencia de variable no usada
+        // 1 adentro, 2 afuera -> rotacion ciclica para conservar orden CCW
+        ClipVertex a, b, c;
+        if (in0)      { a = v0; b = v1; c = v2; }
+        else if (in1) { a = v1; b = v2; c = v0; }
+        else          { a = v2; b = v0; c = v1; }
 
-        outTriangles[0] = vIn;
-        outTriangles[1] = interp(vIn, *out[0]);
-        outTriangles[2] = interp(vIn, *out[1]);
+        outTriangles[0] = a;
+        outTriangles[1] = interp(a, b);
+        outTriangles[2] = interp(a, c);
         return 1;
     }
 
-    // cnt == 2: 2 adentro, 1 afuera -> cuadrilatero = 2 triangulos
-    const ClipVertex* vOut = !in0 ? &v0 : (!in1 ? &v1 : &v2);
-    const ClipVertex* vIn[2];
-    int idx = 0;
-    if (in0) vIn[idx++] = &v0;
-    if (in1) vIn[idx++] = &v1;
-    if (in2) vIn[idx++] = &v2;
+    // cnt == 2: 2 adentro, 1 afuera -> rotacion ciclica hasta que 'c' sea el vertice fuera
+    ClipVertex a, b, c;
+    if (!in2)      { a = v0; b = v1; c = v2; }
+    else if (!in0) { a = v1; b = v2; c = v0; }
+    else           { a = v2; b = v0; c = v1; }
 
-    const ClipVertex iA = interp(*vIn[0], *vOut);
-    const ClipVertex iB = interp(*vIn[1], *vOut);
+    const ClipVertex ac = interp(a, c);
+    const ClipVertex bc = interp(b, c);
 
-    outTriangles[0] = *vIn[0];
-    outTriangles[1] = *vIn[1];
-    outTriangles[2] = iA;
+    outTriangles[0] = a;
+    outTriangles[1] = b;
+    outTriangles[2] = bc;
 
-    outTriangles[3] = *vIn[1];
-    outTriangles[4] = iB;
-    outTriangles[5] = iA;
+    outTriangles[3] = a;
+    outTriangles[4] = bc;
+    outTriangles[5] = ac;
     return 2;
 }
 

@@ -86,6 +86,11 @@ set_target_properties(prueba_render PROPERTIES CXX_EXTENSIONS OFF)
 target_include_directories(prueba_render PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(prueba_render PRIVATE ast_core)
 
+add_executable(prueba_math src/math/prueba_math.cpp)
+target_compile_features(prueba_math PRIVATE cxx_std_20)
+set_target_properties(prueba_math PROPERTIES CXX_EXTENSIONS OFF)
+target_include_directories(prueba_math PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+
 
 
 

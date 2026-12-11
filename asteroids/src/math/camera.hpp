@@ -40,6 +40,32 @@ public:
         viewDirty_ = true;
     }
 
+    // Modo camara acoplada a entidad (ej. nave): sigue la posicion del objetivo
+    // manteniendo yaw_ y pitch_ totalmente libres para el control del raton.
+    // - distance == 0 y pivotOffset == {0,0,0}: vista desde cabina.
+    // - distance > 0: orbita libre detras de la direccion actual del raton.
+    // - smoothing > 0 (y dt > 0): seguimiento suavizado exponencial.
+    void followTarget(
+        const Vec3& targetPos,
+        float distance = 12.0f,
+        const Vec3& pivotOffset = Vec3{0.0f, 0.0f, 1.5f},
+        float smoothing = 0.0f,
+        float dt = 0.0f) noexcept
+    {
+        const Vec3 desiredPos = (targetPos + pivotOffset) - (forward_ * distance);
+        if (smoothing <= 0.0f) {
+            pos_ = desiredPos;
+            viewDirty_ = true;
+            return;
+        }
+        if (dt <= 0.0f) {
+            return;
+        }
+        const float alpha = 1.0f - std::exp(-smoothing * dt);
+        pos_ = lerp(pos_, desiredPos, alpha);
+        viewDirty_ = true;
+    }
+
     // Desplazamiento en ejes locales de la camara:
     //   delta.x -> derecha/izquierda  (eje right_)
     //   delta.y -> adelante/atras      (eje forward_)
@@ -93,6 +119,12 @@ public:
     [[nodiscard]] const Vec3& forward() const noexcept { return forward_; }
     [[nodiscard]] const Vec3& right()   const noexcept { return right_;   }
     [[nodiscard]] const Vec3& up()      const noexcept { return up_;      }
+    [[nodiscard]] float yaw()           const noexcept { return yaw_;     }
+    [[nodiscard]] float pitch()         const noexcept { return pitch_;   }
+    [[nodiscard]] float fov()           const noexcept { return fov_;     }
+    [[nodiscard]] float aspect()        const noexcept { return aspect_;  }
+    [[nodiscard]] float nearPlane()     const noexcept { return near_;    }
+    [[nodiscard]] float farPlane()      const noexcept { return far_;     }
 
     // -------------------------------------------------------------------------
     // Matrices
