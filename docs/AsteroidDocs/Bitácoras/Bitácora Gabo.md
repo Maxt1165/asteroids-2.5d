@@ -66,5 +66,26 @@
 ### Observaciones de integración (Fase 2)
 - Revisión de inconsistencias pendientes frente al GDD y contratos en [[Revisión módulo systems by MaxAl]].
 
+## Correcciones de Revisión Técnica — Módulo `systems/`
+- **Fecha:** 2026-12-11
+- **Responsable:** Gabriel Rivas (Gabo)
+- **Rama:** `main`
+- **Archivos modificados:**
+  - `asteroids/src/systems/entities.hpp`
+  - `asteroids/src/systems/hud.hpp`
+  - `asteroids/src/systems/sprite_anim.hpp`
+  - `asteroids/src/systems/prueba_entities.cpp`
+  - `asteroids/src/systems/prueba_hud_anim.cpp`
+
+### Ajustes implementados (8 observaciones de revisión)
+1. **Límites cerrados AABB (`entities.hpp`):** Se reemplazó el *wrap-around* (`envolverEnArena`) por contención y rebote contra las barreras del sector (`contenerEnArena` + `checkSphereAABB`).
+2. **Inercia residual mínima > 0.0 (`entities.hpp`):** Al soltar propulsores, la desaceleración conserva una velocidad mínima residual (`velocidadMinimaResidual = 0.35f`) para que la nave nunca quede detenida en `0.0f`.
+3. **Destrucción de asteroides sin subdivisión (`entities.hpp`):** Al destruirse, cada asteroide aplica un impulso radial (`computeRadialExplosionImpulse`) sobre asteroides cercanos y genera fragmentos puramente visuales sin colisión (`FragmentoVisualAsteroide`).
+4. **Torretas alineadas a `nave.obj` y combate base (`entities.hpp`):** Coordenadas ajustadas a `(±2.50f, 2.09f, 0.43f)`, disparo automático (`2` proyectiles/s, `10` de daño base, crítico `×1.5`) e invulnerabilidad de `0.75 s` desbloqueable mediante la tarjeta **Evasión**.
+5. **Enemigos con IA directa y drops de XP (`entities.hpp`):** Incorporados enemigos con persecución y disparo (`Enemigo`), orbes de experiencia (`5 XP` por asteroide, `3 XP` por enemigo, nivel 1 → 2 en `20 XP`) y selector aleatorio de 3 tarjetas sobre un catálogo de 12 mejoras.
+6. **Reutilización de utilidades vectoriales (`entities.hpp`):** Eliminado el *namespace* interno duplicado (`detalle_vec`); las operaciones vectoriales (`magnitude`, `magnitudeSq`, `normalize`, `cross`, `lerp`) usan directamente `math/vec.hpp`.
+7. **HUD 2D sin escudo y selector de mejoras (`hud.hpp`):** Eliminada la barra de escudo (`SHD`), ajustada la barra de experiencia base a `20 XP` e integrado el *overlay* de selección de 3 tarjetas `[1/2/3]`.
+8. **Spritesheet único con indexación UV (`sprite_anim.hpp`):** Unificadas las animaciones sobre un único *spritesheet* horizontal indexado por rango UV (`[frame / N, (frame + 1) / N]`), sin duplicar texturas por fotograma en ejecución.
+
 <!-- Responsable: Gabo | Agente: Gemini | Modelo: Gemini | Fecha: 2026-12-06 03:00:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 20:52:30 -05:00 -->
