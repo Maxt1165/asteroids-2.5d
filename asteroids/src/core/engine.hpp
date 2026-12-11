@@ -27,6 +27,10 @@ public:
     void procesarFotograma(EstadoEntrada& salidaEntrada, EstadoTiempo& salidaTiempo) noexcept;
     void presentar() noexcept;
 
+    void establecerCursorCapturado(bool capturado) noexcept;
+    [[nodiscard]] bool cursorCapturado() const noexcept;
+
+    // El tamano del framebuffer queda fijado por ConfiguracionMotor; no redimensionar fuera de Motor.
     [[nodiscard]] Framebuffer& framebuffer() noexcept;
     [[nodiscard]] const Framebuffer& framebuffer() const noexcept;
     [[nodiscard]] const ConfiguracionMotor& configuracion() const noexcept;
@@ -39,3 +43,4 @@ private:
 }  // namespace ast
 
 // Responsable: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-05 02:49:00 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:09:43 -05:00

@@ -13,6 +13,7 @@ struct Motor::Implementacion {
     Texture2D texturaPantalla{};
     double tiempoAcumulado = 0.0;
     bool ventanaLista = false;
+    bool cursorCapturado = false;
 
     explicit Implementacion(const ConfiguracionMotor& cfg) : configuracion(cfg) {
         SetTraceLogLevel(LOG_WARNING);
@@ -25,24 +26,32 @@ struct Motor::Implementacion {
         ventanaLista = IsWindowReady();
 
         if (ventanaLista) {
+            // Evita que Esc cierre la ventana automaticamente para usarlo como pausa.
+            SetExitKey(KEY_NULL);
             SetTargetFPS(configuracion.fpsObjetivo);
 
-            framebuffer.resize(configuracion.anchoFramebuffer, configuracion.altoFramebuffer);
-            framebuffer.clear(Color{0, 0, 0, 255}, 1.0f);
+            if (configuracion.anchoFramebuffer > 0 && configuracion.altoFramebuffer > 0) {
+                framebuffer.resize(configuracion.anchoFramebuffer, configuracion.altoFramebuffer);
+                framebuffer.clear(Color{0, 0, 0, 255}, 1.0f);
 
-            Image imagen{};
-            imagen.data = framebuffer.color.data();
-            imagen.width = framebuffer.width;
-            imagen.height = framebuffer.height;
-            imagen.mipmaps = 1;
-            imagen.format = PIXELFORMAT_UNCOMPRESSED_R8G8B8A8;
+                Image imagen{};
+                imagen.data = framebuffer.color.data();
+                imagen.width = framebuffer.width;
+                imagen.height = framebuffer.height;
+                imagen.mipmaps = 1;
+                imagen.format = PIXELFORMAT_UNCOMPRESSED_R8G8B8A8;
 
-            texturaPantalla = LoadTextureFromImage(imagen);
-            SetTextureFilter(texturaPantalla, TEXTURE_FILTER_POINT);
+                texturaPantalla = LoadTextureFromImage(imagen);
+                SetTextureFilter(texturaPantalla, TEXTURE_FILTER_POINT);
+            }
         }
     }
 
     ~Implementacion() {
+        if (ventanaLista && cursorCapturado) {
+            EnableCursor();
+            cursorCapturado = false;
+        }
         if (texturaPantalla.id != 0) {
             UnloadTexture(texturaPantalla);
             texturaPantalla = Texture2D{};
@@ -64,6 +73,12 @@ bool Motor::estaActivo() const noexcept {
 }
 
 void Motor::procesarFotograma(EstadoEntrada& salidaEntrada, EstadoTiempo& salidaTiempo) noexcept {
+    if (!impl_->ventanaLista) {
+        salidaEntrada = EstadoEntrada{};
+        salidaTiempo = EstadoTiempo{};
+        return;
+    }
+
     const float dtCrudo = GetFrameTime();
     const float dtLimitado = std::clamp(dtCrudo, 0.0f, impl_->configuracion.deltaMaximo);
     impl_->tiempoAcumulado += static_cast<double>(dtLimitado);
@@ -79,6 +94,9 @@ void Motor::procesarFotograma(EstadoEntrada& salidaEntrada, EstadoTiempo& salida
     if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) entrada.mover.y += 1.0f;
     if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) entrada.mover.y -= 1.0f;
 
+    if (IsKeyDown(KEY_SPACE)) entrada.vertical += 1.0f;
+    if (IsKeyDown(KEY_B)) entrada.vertical -= 1.0f;
+
     const float longitudSq = magnitudeSq(entrada.mover);
     if (longitudSq > 1.0f) {
         const float longitud = std::sqrt(longitudSq);
@@ -86,15 +104,24 @@ void Motor::procesarFotograma(EstadoEntrada& salidaEntrada, EstadoTiempo& salida
         entrada.mover.y /= longitud;
     }
 
-    entrada.miradaActiva = IsMouseButtonDown(MOUSE_BUTTON_RIGHT);
+    entrada.interactuarPulsado = IsMouseButtonPressed(MOUSE_BUTTON_RIGHT);
+    entrada.cursorCapturado = impl_->cursorCapturado;
+    entrada.miradaActiva = impl_->cursorCapturado || IsMouseButtonDown(MOUSE_BUTTON_LEFT);
     if (entrada.miradaActiva) {
         const Vector2 delta = GetMouseDelta();
         entrada.deltaMirada = Vec2{delta.x, delta.y};
     }
 
-    entrada.interactuarPulsado = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
-    entrada.pausaPulsada = IsKeyPressed(KEY_P);
+    entrada.pausaPulsada = IsKeyPressed(KEY_P) || IsKeyPressed(KEY_ESCAPE);
     entrada.salirSolicitado = WindowShouldClose();
+
+    if (IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_KP_1)) {
+        entrada.opcionMejora = 1;
+    } else if (IsKeyPressed(KEY_TWO) || IsKeyPressed(KEY_KP_2)) {
+        entrada.opcionMejora = 2;
+    } else if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3)) {
+        entrada.opcionMejora = 3;
+    }
 
     salidaEntrada = entrada;
 }
@@ -104,10 +131,17 @@ void Motor::presentar() noexcept {
         return;
     }
 
+    const int anchoPantallaInt = GetScreenWidth();
+    const int altoPantallaInt = GetScreenHeight();
+    if (anchoPantallaInt <= 0 || altoPantallaInt <= 0 ||
+        impl_->framebuffer.width <= 0 || impl_->framebuffer.height <= 0) {
+        return;
+    }
+
     UpdateTexture(impl_->texturaPantalla, impl_->framebuffer.color.data());
 
-    const float anchoPantalla = static_cast<float>(GetScreenWidth());
-    const float altoPantalla = static_cast<float>(GetScreenHeight());
+    const float anchoPantalla = static_cast<float>(anchoPantallaInt);
+    const float altoPantalla = static_cast<float>(altoPantallaInt);
     const float anchoFb = static_cast<float>(impl_->framebuffer.width);
     const float altoFb = static_cast<float>(impl_->framebuffer.height);
 
@@ -126,6 +160,22 @@ void Motor::presentar() noexcept {
     EndDrawing();
 }
 
+void Motor::establecerCursorCapturado(bool capturado) noexcept {
+    if (!impl_->ventanaLista || impl_->cursorCapturado == capturado) {
+        return;
+    }
+    impl_->cursorCapturado = capturado;
+    if (capturado) {
+        DisableCursor();
+    } else {
+        EnableCursor();
+    }
+}
+
+bool Motor::cursorCapturado() const noexcept {
+    return impl_->cursorCapturado;
+}
+
 Framebuffer& Motor::framebuffer() noexcept {
     return impl_->framebuffer;
 }
@@ -142,3 +192,7 @@ const ConfiguracionMotor& Motor::configuracion() const noexcept {
 
 // Responsable: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-05 02:49:00 -05:00
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Carbon (Medium) | Fecha: 2026-12-05 03:00:00 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:09:43 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:17:52 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 00:28:07 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 17:04:06 -05:00
