@@ -16,11 +16,10 @@
 3. **Acción frenética de baja complejidad de estados:** Disparo automático, enemigos con IA directa (acercarse y atacar) y progresión rápida por sectores.
 ## 2. Alcance del MVP (Modo Supervivencia)
 
-El MVP contempla un único modo de juego estructurado en **3 sectores + sala de jefe**:
+El MVP contempla un único modo de juego estructurado en **3 sectores** con enfrentamiento contra un **jefe final** al cierre del tercero:
 
-1. **Sectores 1, 2 y 3:** El jugador sobrevive, destruye asteroides/enemigos, recolecta objetos y sube de nivel eligiendo **tarjetas aleatorias de mejora**. Al cumplir el objetivo del sector, se abre un **agujero de gusano** hacia el siguiente.
-2. **Sector de Jefe Final:** El agujero de gusano del tercer sector lleva a una arena exclusiva contra el jefe final.
-3. **Escape:** Al derrotar al jefe, se abre el agujero de gusano final hacia el planeta destino (victoria).
+1. **Sectores 1 y 2:** El jugador sobrevive **3 minutos**, destruye asteroides/enemigos, recolecta XP y sube de nivel eligiendo **tarjetas aleatorias de mejora**. Cumplido el tiempo, se abre un **agujero de gusano** de acceso manual; si el jugador permanece en el sector sin entrar, el ratio de aparición y el daño de enemigos y asteroides aumentan linealmente.
+2. **Sector 3 y Jefe Final:** Tras sobrevivir **3 minutos** se abre el agujero de gusano, pero al intentar ingresar aparece el **jefe final**. Derrotar al jefe habilita el acceso definitivo al agujero de gusano para escapar y completar el nivel (victoria).
 
 | Prioridad                   | Elementos incluidos                                                                                                                                                                                                                                                                              |
 | :-------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,8 +42,50 @@ El MVP contempla un único modo de juego estructurado en **3 sectores + sala de 
 
 ### 3.3. Combate y Progresión
 - **Arma principal:** Láser con **disparo automático** originado desde puntos de ataque específicos (torretas) en el modelo 3D de la nave.
+- **Estadísticas base del jugador:** `100` HP, `2` proyectiles cada `1 s` con `10` de daño por proyectil, daño crítico base `×1.5`.
+- **Regeneración base:** Activa por tramos según el HP actual respecto al HP máximo (cada `1 s` base):
+  - `> 70%` HP: `5%` del HP máximo por intervalo.
+  - `50% – 69%` HP: `10%` del HP máximo por intervalo.
+  - `< 50%` HP (`≤ 49%`): `15%` del HP máximo por intervalo.
 - **Mejoras:** Al subir de nivel se presentan tarjetas aleatorias que mejoran estadísticas o desbloquean nuevas formas de ataque.
 - **Escalado de dificultad:** La vida de asteroides y enemigos escala progresivamente, pero a un ritmo menor que la curva de poder del jugador (pudiendo alcanzarlo si el jugador progresa lento o llega a su tope).
+- **Experiencia y curva de niveles:**
+  - **XP base inicial:** Asteroide `5 XP`; enemigo `3 XP`. El XP otorgado por los enemigos escala al mismo ritmo que su vida, ratio de aparición y daño.
+  - **Progresión de nivel:** Nivel `1 → 2` requiere `20 XP`. La curva de XP requerida por nivel sigue un crecimiento **exponencial** (niveles iniciales rápidos y requisito creciente conforme avanza, con factor de crecimiento por calibrar en pruebas).
+
+#### Sectores y condición de avance
+
+| Sector | Objetivo | Transición y condición especial |
+| :--- | :--- | :--- |
+| **Sector 1** | Sobrevivir `3 min` | Abre agujero de gusano de entrada manual. Si el jugador no entra, el ratio de aparición y el daño de enemigos y asteroides crecen linealmente (ecuación pendiente de calibrar con los ratios base tras pruebas de *gameplay*). |
+| **Sector 2** | Sobrevivir `3 min` | Misma premisa que el Sector 1: apertura manual del agujero de gusano y escalado lineal de aparición y daño al permanecer en el sector. |
+| **Sector 3** | Sobrevivir `3 min` + derrotar al jefe | Abre agujero de gusano tras `3 min`; al intentar entrar aparece el **jefe final**. Al derrotarlo se habilita el acceso al agujero de gusano para finalizar el nivel. |
+
+#### Tarjetas de mejora
+
+Los incrementos porcentuales se aplican de forma **estática sobre el valor vigente** en el momento de tomar la tarjeta (por ejemplo, `+15%` de HP sobre `100` pasa permanentemente a `115`), salvo que una tarjeta indique explícitamente acumulación porcentual compuesta. Las estadísticas que pueden romper el balance (como **Evasión**, **Defensa** o **Probabilidad de crítico**) tendrán un **tope máximo razonable** por definir mediante pruebas de *gameplay*; las estadísticas escalables base (HP, daño, regeneración) no comparten ese límite restrictivo.
+
+| Tarjeta | Efecto | Notas |
+| :--- | :--- | :--- |
+| **Daño** | `×1.5` al daño | Multiplicador directo sobre el daño actual. |
+| **Proyectiles** | `+1` proyectil | Aumenta el número de proyectiles por disparo. |
+| **Evasión** | Invulnerabilidad `0.75 s` al chocar | Se activa tras recibir una colisión. Sujeta a tope máximo por calibrar. |
+| **Alcance** | `+15%` al alcance de proyectiles | Aplicado sobre el alcance vigente. |
+| **HP máximo** | `+15%` de HP | Aplicado sobre el HP vigente al elegir la mejora. |
+| **Probabilidad de crítico** | `+5%` | Suma directa de probabilidad crítica. Sujeta a tope máximo por calibrar. |
+| **Daño crítico** | `+15%` | Suma `+0.15` al multiplicador crítico (`1.5` → `1.65` → `1.80`, etc.). |
+| **Regeneración** | `+10%` a la cantidad curada | Suma el `10%` del porcentaje vigente de curación (ej. `5%` → `5.5%` cada `1 s`). |
+| **Velocidad de regeneración** | `-15%` al intervalo de curación | Multiplica el intervalo vigente por `0.85` (`1 s` → `0.85 s` → `0.7225 s`…) hasta un tope mínimo de `0.3205 s`. |
+| **Velocidad de ataque** | `+15%` | Reduce el intervalo entre disparos según cadencia vigente. |
+| **Ataque teledirigido** | Desbloquea nuevo ataque teledirigido | `1.5×` velocidad de ataque y `1.5×` daño respecto al proyectil base. |
+| **Defensa** | `+2.5%` (`+0.025` interno) | Reducción de daño: `daño_recibido = daño * (1 - defensa)` con `defensa` en formato decimal (`[0, 1)`). Sujeta a tope máximo por calibrar. |
+
+#### Jefe final (estadísticas de referencia)
+
+Dimensionado para ofrecer un combate de al menos **`1 min`** frente al jugador esperado al cierre del Sector 3 (sujeto a calibración según DPS real en pruebas):
+- **HP:** `6000`
+- **Ataque a distancia:** Proyectiles de `40` de daño.
+- **Ataque de embestida:** `70` de daño por impacto.
 
 ### 3.4. Asteroides Procedurales
 - **Física al destruirse:** Emiten un **vector de fuerza radial** que empuja a otros asteroides cercanos.
@@ -145,3 +186,4 @@ La delegación de responsabilidades, los entregables por integrante y el checkli
 
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-09 19:57:00 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-09 20:56:50 -05:00 -->

@@ -24,10 +24,10 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 - [x] Implementar proyección perspectiva y *clipping* (`perspective`, `clipTriangleNear`, `clipToScreen`).
 
 ### Daniel — Renderizado y Rasterización
-- [ ] Implementar algoritmos DDA y Bresenham.
-- [ ] Implementar rasterización de triángulos/polígonos.
-- [ ] Implementar *Z-Buffer* sobre `Framebuffer`.
-- [ ] Implementar mapeo UV de texturas, iluminación básica y *pipeline* de dibujo.
+- [x] Implementar algoritmos DDA y Bresenham.
+- [x] Implementar rasterización de triángulos/polígonos.
+- [x] Implementar *Z-Buffer* sobre `Framebuffer`.
+- [x] Implementar mapeo UV de texturas, iluminación básica y *pipeline* de dibujo.
 
 ### Max — Modelos, Geometría 3D + Gestión y Gameplay
 - [ ] Gestión del proyecto, diseño, *gameplay*, testeo, apoyo en arquitectura y resolución de vacíos. *(continua)*
@@ -37,8 +37,8 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 
 ### Gabo — Sprites, Billboards y Sistemas
 - [x] Implementar *sprites* 2D en espacio 3D y *billboarding* esférico.
-- [ ] Integrar animaciones *pixel art* y HUD 2D.
-- [ ] Implementar física de movimiento (inercia residual), colisiones y lógica base de entidades. *(colisiones esfera-esfera, esfera-AABB e impulso radial implementados; falta inercia residual y lógica de entidades)*
+- [x] Integrar animaciones *pixel art* y HUD 2D.
+- [x] Implementar física de movimiento (inercia residual), colisiones y lógica base de entidades. *(base completada; requiere alinear reglas con el GDD en Fase 2)*
 
 ## Nueva repartición — Fase 2 (Integración y Núcleo Jugable MVP)
 
@@ -49,7 +49,7 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 - [x] **CMake (`asteroids/CMakeLists.txt`):** Registrar `src/geometry/`, `src/render/` y `src/systems/` para enlazar todos los módulos en el ejecutable `asteroids`.
 - [x] **C++ (`asteroids/src/core/input.hpp`, `engine.cpp`):** Ampliar `ast::EstadoEntrada` con controles del MVP (teclas `1`/`2`/`3` para tarjetas de mejora, control vertical/cabeceo y captura opcional del cursor para cámara libre).
 - [x] **C++ (`asteroids/src/core/asset_loader.hpp/.cpp`):** Exponer `ast::cargarSpritePNG(ruta) -> ast::SpriteTexture` usando `LoadImage` de Raylib aislado dentro de `core/` para cargar *spritesheets* horizontales sin exponer `<raylib.h>`.
-- [ ] **C++ (`asteroids/src/core/game_state.hpp`):** Implementar máquina de estados del juego (`Menu`, `Jugando`, `Pausa`, `SeleccionMejora`, `Victoria`, `Derrota`) sobre `ast::Motor` *(y soporte opcional de audio básico en `core/`)*.
+- [x] **C++ (`asteroids/src/core/game_state.hpp`):** Implementar máquina de estados del juego (`Menu`, `Jugando`, `Pausa`, `SeleccionMejora`, `Victoria`, `Derrota`) sobre `ast::Motor` *(y soporte opcional de audio básico en `core/`, completado en `audio.hpp/.cpp`)*.
 
 ### Christian — Matemáticas de Nave, Cámara Acoplada y *Frustum Culling* (`math/` — C++)
 - [ ] **C++ (`asteroids/src/math/camera.hpp`):** Implementar modo de cámara libre acoplada a la nave (`followTarget`), siguiendo la posición mientras el ratón mantiene rotación libre independiente.
@@ -58,28 +58,28 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 - [ ] **C++ (pruebas unitarias):** Añadir suite de aserciones para `Camera`, `Transform`, `clipTriangleNear` y `Frustum`.
 
 ### Daniel — Rasterizador 3D, Iluminación y Barreras (`render/` — C++)
-- [ ] **C++ (`asteroids/src/render/rasterizer.hpp/.cpp`):** Implementar `renderMesh(Framebuffer&, const Mesh&, const Mat4& model, const Camera&, const Vec3& lightDir)` con *back-face culling* (CCW), sombreado plano/difuso por normales y *Z-Buffer* compartido con *billboards*.
-- [ ] **C++ (`asteroids/src/render/primitives.hpp`):** Implementar `renderLine3D(...)` (DDA/Bresenham con prueba de *Z-Buffer*) para dibujar las **barreras visibles del sector** (rejilla/aristas del `AABB`) y los **rayos láser** desde las torretas.
+- [x] **C++ (`asteroids/src/render/rasterizer.hpp/.cpp`):** Implementar `renderMesh(Framebuffer&, const Mesh&, const Mat4& model, const Camera&, const Vec3& lightDir)` con *back-face culling* (CCW), sombreado plano/difuso por normales y *Z-Buffer* compartido con *billboards*.
+- [x] **C++ (`asteroids/src/render/primitives.hpp`):** Implementar `renderLine3D(...)` (DDA/Bresenham con prueba de *Z-Buffer*) para dibujar las **barreras visibles del sector** (rejilla/aristas del `AABB`) y los **rayos láser** desde las torretas.
 - [ ] **C++ (validación):** Verificar rendimiento y estabilidad visual de escena mixta (mallas 3D + *billboards* + líneas 3D sobre el mismo `Framebuffer`).
 
 ### Max — Arte (*Spritesheets*), Diseño de Balance, Progresión e Integración (`assets/`, `GDD`, `systems/`, `main.cpp`)
 - [ ] **Arte (`asteroids/assets/sprites/`):** Crear *spritesheets* *pixel art* en **tira horizontal PNG** (con transparencia) para: 2 tipos de enemigos (2–4 frames), proyectil enemigo, orbe de XP/*power-up*, agujero de gusano, jefe final e íconos básicos del HUD (`frameCount = 1` para estáticos).
-- [ ] **Diseño (`docs/AsteroidDocs/GDD by MaxAl.md`):** Cerrar una tabla concreta con objetivos de los 3 sectores, lista de 4–6 tarjetas de mejora (con valores numéricos) y estadísticas base del jefe.
+- [x] **Diseño (`docs/AsteroidDocs/GDD by MaxAl.md`):** Cerrar una tabla concreta con objetivos de los 3 sectores, lista de 4–6 tarjetas de mejora (con valores numéricos) y estadísticas base del jefe.
 - [ ] **C++ (`asteroids/src/systems/progression.hpp/.cpp`):** Implementar lógica de **3 sectores + sala de jefe** (objetivo de sector, aparición de agujero de gusano, transición y victoria), sistema de **XP / subida de nivel / tarjetas de mejora** y director de escalado de dificultad.
 - [ ] **C++ (`asteroids/main.cpp`):** Orquestar la escena principal integrando los 5 módulos (`core`, `math`, `geometry`, `render`, `systems`) y pruebas de extremo a extremo.
 
 ### Gabo — Física con Inercia Residual, Combate, Animación de *Spritesheets* y HUD (`systems/` — C++)
-- [ ] **C++ (`asteroids/src/systems/physics.hpp`):** Implementar movimiento 3D de la nave con **inercia residual** (decae a velocidad mínima fija > 0) y límite/rebote contra el `AABB` del sector usando `checkSphereAABB`.
-- [ ] **C++ (`asteroids/src/systems/entities.hpp/.cpp`):** Implementar ciclo y colisiones de entidades: nave (vida y disparo láser automático desde torretas en `(±2.50, 2.09, 0.43)`), asteroides destructibles (con `computeRadialExplosionImpulse` y fragmentos visuales sin colisión), enemigos con IA directa (acercarse y atacar) y *pickups* de XP.
-- [ ] **C++ (`asteroids/src/systems/sprite_anim.hpp`):** Implementar reproductor de animaciones sobre *spritesheets* horizontales (`u0 = frame / N`, `u1 = (frame + 1) / N`) consumiendo `ast::SpriteTexture` cargados desde `core/`.
-- [ ] **C++ (`asteroids/src/systems/hud.hpp`):** Implementar **HUD 2D** al final del fotograma sobre `Framebuffer::color` (vida, nivel/XP, pantalla simple de 3 tarjetas de mejora y radar 2D básico).
+- [ ] **C++ (`asteroids/src/systems/physics.hpp` o `entities.hpp`):** Alinear la física 3D de la nave con el GDD: mantener **velocidad mínima residual > 0** (actualmente llega a `0.0f`) y reemplazar `envolverEnArena` (*wrap-around*) por límite/rebote contra el `AABB` del sector usando `checkSphereAABB`.
+- [ ] **C++ (`asteroids/src/systems/entities.hpp/.cpp`):** Alinear el ciclo de entidades con el GDD: coordenadas reales de torretas de `nave.obj` (`(±2.50, 2.09, 0.43)`), disparo automático continuo sin requerir input manual, asteroides destructibles con `computeRadialExplosionImpulse` + fragmentos visuales sin colisión, enemigos con IA directa (acercarse y atacar) y *pickups* de XP (`5 XP` asteroide / `3 XP` enemigo).
+- [x] **C++ (`asteroids/src/systems/sprite_anim.hpp`):** Implementar reproductor de animaciones sobre *spritesheets* (`SpriteAnimation::fromSpriteSheet`, `SpriteAnimator`). *(Pendiente integrar con `cargarSpritePNG` en la escena principal).*
+- [ ] **C++ (`asteroids/src/systems/hud.hpp`):** HUD 2D base implementado (`HP`, `SHD`, `LVL/XP`, `ULT`, `SECTOR`, `PTS`, mira y radar). *(Pendiente añadir pantalla simple de 3 tarjetas de mejora y alinear datos con `GDD`/`progression`.)*
 
 ## Entregables
 
 ### Primer Entregable (Prototipos)
 - [x] **Lesly:** Ventana Raylib funcional que dibuja un *framebuffer* de píxeles desde CPU a 60 FPS y reporta `deltaTime` + entrada. *(compilado en Windows y Linux; pendiente validación visual interactiva final)*
 - [x] **Christian:** Librería matemática (`Vec`/`Mat`) con pruebas de transformación de vértices y proyección 3D $\rightarrow$ 2D con cámara móvil.
-- [ ] **Daniel:** Rasterizador capaz de dibujar un cubo/malla rotando con *Z-Buffer* y relleno sólido/texturizado sobre el *framebuffer*.
+- [x] **Daniel:** Rasterizador capaz de dibujar un cubo/malla rotando con *Z-Buffer* y relleno sólido/texturizado sobre el *framebuffer*.
 - [x] **Max:** Cargador `.obj` funcional + prototipo del algoritmo procedural de asteroides exportando `Mesh` válida.
 - [x] **Gabo:** Prototipo de *billboarding* esférico (*sprite* mirando siempre a cámara respetando profundidad) + colisión esfera-esfera básica.
 
@@ -90,3 +90,5 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:22:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-09 20:09:40 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-09 20:52:42 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 20:50:00 -05:00 -->

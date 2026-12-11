@@ -61,4 +61,10 @@
 - Pruebas unitarias automatizadas (`ejecutarPruebasUnitarias()`) superadas mediante aserciones para animaciones *loop*/*one-shot*, efecto de los 3 tipos de *power-ups* y renderizado del HUD.
 - Validación visual e interactiva en `prueba_hud_anim.exe` sobre `ast::Motor` y `ast::Framebuffer`.
 
+---
+
+### Observaciones de integración (Fase 2)
+- Revisión de inconsistencias pendientes frente al GDD y contratos en [[Revisión módulo systems by MaxAl]].
+
 <!-- Responsable: Gabo | Agente: Gemini | Modelo: Gemini | Fecha: 2026-12-06 03:00:00 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 20:52:30 -05:00 -->
