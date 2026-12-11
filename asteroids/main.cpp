@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include "core/asset_loader.hpp"
+#include "core/audio.hpp"
 #include "core/engine.hpp"
 #include "core/game_state.hpp"
 #include "geometry/mesh.hpp"
@@ -79,6 +80,14 @@ void ejecutarAsercionesCore() {
     assert(vacia.width == 0 && vacia.height == 0 && vacia.pixels.empty());
     const ast::SpriteTexture inexistente = ast::cargarSpritePNG("assets/no_existe_123.png");
     assert(inexistente.width == 0 && inexistente.height == 0 && inexistente.pixels.empty());
+
+    // 3. Validar sistema de audio basico (arranque, rutas invalidas y control seguro).
+    ast::SistemaAudio audio;
+    assert(audio.cargarSonido("") == -1);
+    assert(audio.cargarSonido("assets/no_existe_123.wav") == -1);
+    assert(audio.cantidadSonidos() == 0);
+    audio.reproducir(-1);
+    audio.establecerVolumenMaestro(0.8f);
 }
 
 void dibujarRectanguloRelleno(ast::Framebuffer& fb, int x0, int y0, int ancho, int alto, ast::Color color) {
@@ -176,3 +185,4 @@ int main() {
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:20:22 -05:00
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 00:28:07 -05:00
 // Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 17:04:06 -05:00
+// Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 17:39:01 -05:00

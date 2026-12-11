@@ -80,6 +80,11 @@ Registro de avance técnico del módulo de Arquitectura del Motor (`asteroids/sr
   - `ejecutarAsercionesCore()` en `asteroids/main.cpp` verifica transiciones válidas/rechazadas en `MaquinaEstados` y retorno vacío seguro de `ast::cargarSpritePNG` ante rutas inválidas; el prototipo alterna la captura del cursor usando `interactuarPulsado`.
   - Compilación completa con `cmake --build build` tras integrar el módulo de renderizado (`CMake 4.5.1` + `MSVC 19.51`): generó sin errores `ast_core.lib`, `ast_geometry.lib`, `ast_render.lib`, `asteroids.exe`, `pruebaMallas.exe`, `prueba_billboard.exe`, `prueba_entities.exe`, `prueba_hud_anim.exe` y `prueba_render.exe`. Pendiente ejecución manual final de `.\build\Debug\asteroids.exe` y `.\build\Debug\prueba_render.exe` para validar en ventana.
 
+### 5. Audio básico aislado (`audio.hpp` / `audio.cpp`)
+- **Archivos:** `asteroids/src/core/audio.hpp`, `asteroids/src/core/audio.cpp`, `asteroids/src/core/CMakeLists.txt`, `asteroids/main.cpp`.
+- **Capacidades:** `ast::SistemaAudio` encapsula el dispositivo de audio de Raylib mediante PIMPL y RAII (`InitAudioDevice` / `CloseAudioDevice` y `UnloadSound` automático), sin exponer `<raylib.h>` en la cabecera pública. Expone `cargarSonido(ruta)` (`.wav`, `.ogg`, `.mp3`; retorna `-1` si falla), `reproducir(id, volumen)` y `establecerVolumenMaestro(volumen)`.
+- **Validación:** `ejecutarAsercionesCore()` en `asteroids/main.cpp` verifica arranque/cierre seguro, rechazo de rutas vacías o inexistentes (`-1`) y llamadas seguras con `id` inválido.
+
 <!-- Responsable: Lesly | Agente: Antigravity | Modelo: Gemini 4 Carbon (Medium) | Fecha: 2026-12-05 03:00:00 -05:00 -->
 <!-- Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:02:55 -05:00 -->
 <!-- Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 00:09:43 -05:00 -->
@@ -87,3 +92,4 @@ Registro de avance técnico del módulo de Arquitectura del Motor (`asteroids/sr
 <!-- Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 00:36:08 -05:00 -->
 <!-- Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 16:18:17 -05:00 -->
 <!-- Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 17:04:06 -05:00 -->
+<!-- Aporte: Lesly | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-10 17:39:01 -05:00 -->

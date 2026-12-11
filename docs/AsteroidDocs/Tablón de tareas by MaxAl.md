@@ -46,9 +46,9 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 > Esta fase asume que **Daniel** completa su entregable de Fase 1 (rasterizador de triángulos con *Z-Buffer* sobre `ast::Framebuffer`) y que todos los módulos se integran en el ejecutable principal `asteroids`. El modelo de la nave (`asteroids/assets/nave.obj`, 674 vértices / 738 triángulos) ya se encuentra definido y validado con `ast::LoadObj`.
 
 ### Lesly — Arquitectura, Build, Estados y Carga de Activos (`core/` — C++ / CMake)
-- [ ] **CMake (`asteroids/CMakeLists.txt`):** Registrar `src/geometry/`, `src/render/` y `src/systems/` para enlazar todos los módulos en el ejecutable `asteroids`.
-- [ ] **C++ (`asteroids/src/core/input.hpp`, `engine.cpp`):** Ampliar `ast::EstadoEntrada` con controles del MVP (teclas `1`/`2`/`3` para tarjetas de mejora, control vertical/cabeceo y captura opcional del cursor para cámara libre).
-- [ ] **C++ (`asteroids/src/core/asset_loader.hpp/.cpp`):** Exponer `ast::cargarSpritePNG(ruta) -> ast::SpriteTexture` usando `LoadImage` de Raylib aislado dentro de `core/` para cargar *spritesheets* horizontales sin exponer `<raylib.h>`.
+- [x] **CMake (`asteroids/CMakeLists.txt`):** Registrar `src/geometry/`, `src/render/` y `src/systems/` para enlazar todos los módulos en el ejecutable `asteroids`.
+- [x] **C++ (`asteroids/src/core/input.hpp`, `engine.cpp`):** Ampliar `ast::EstadoEntrada` con controles del MVP (teclas `1`/`2`/`3` para tarjetas de mejora, control vertical/cabeceo y captura opcional del cursor para cámara libre).
+- [x] **C++ (`asteroids/src/core/asset_loader.hpp/.cpp`):** Exponer `ast::cargarSpritePNG(ruta) -> ast::SpriteTexture` usando `LoadImage` de Raylib aislado dentro de `core/` para cargar *spritesheets* horizontales sin exponer `<raylib.h>`.
 - [ ] **C++ (`asteroids/src/core/game_state.hpp`):** Implementar máquina de estados del juego (`Menu`, `Jugando`, `Pausa`, `SeleccionMejora`, `Victoria`, `Derrota`) sobre `ast::Motor` *(y soporte opcional de audio básico en `core/`)*.
 
 ### Christian — Matemáticas de Nave, Cámara Acoplada y *Frustum Culling* (`math/` — C++)
