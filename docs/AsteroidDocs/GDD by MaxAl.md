@@ -47,7 +47,7 @@ El MVP contempla un único modo de juego estructurado en **3 sectores** con enfr
   - `> 70%` HP: `5%` del HP máximo por intervalo.
   - `50% – 69%` HP: `10%` del HP máximo por intervalo.
   - `< 50%` HP (`≤ 49%`): `15%` del HP máximo por intervalo.
-- **Mejoras:** Al subir de nivel se presentan tarjetas aleatorias que mejoran estadísticas o desbloquean nuevas formas de ataque.
+- **Mejoras:** Al subir de nivel se presentan tarjetas aleatorias que mejoran estadísticas o desbloquean nuevas formas de ataque. Adicionalmente, los *power-ups* del entorno se obtienen recogiendo una **baliza de mejora** que otorga una mejora aleatoria, la cual se muestra en pantalla después de recogerla.
 - **Escalado de dificultad:** La vida de asteroides y enemigos escala progresivamente, pero a un ritmo menor que la curva de poder del jugador (pudiendo alcanzarlo si el jugador progresa lento o llega a su tope).
 - **Experiencia y curva de niveles:**
   - **XP base inicial:** Asteroide `5 XP`; enemigo `3 XP`. El XP otorgado por los enemigos escala al mismo ritmo que su vida, ratio de aparición y daño.
@@ -114,12 +114,14 @@ Dimensionado para ofrecer un combate de al menos **`1 min`** frente al jugador e
 Implementado en `asteroids/src/geometry/AsteroidGenerator.hpp` y `asteroids/src/geometry/AsteroidGenerator.cpp` (`ast::GenerateProceduralAsteroid`), con exportación de prueba mediante `asteroids/src/geometry/ObjExporter.hpp`.
 ![[Pasted image 20261122182741.png]]
 ### 3.5. Enemigos y Spawning
-- **Tipos:** Aliens en naves y monstruos espaciales (animados en *pixel art* 2D).
-- **IA simplificada:** Todos comparten un objetivo directo: acercarse al jugador y disparar o atacar cuerpo a cuerpo. Sin máquinas de estado complejas.
+- **Tipos y rol de combate (animados en *pixel art* 2D):**
+  - **Alien y Nave alien:** enemigos de ataque **a distancia** (se aproximan al rango efectivo y disparan proyectiles).
+  - **Monstruo espacial:** enemigo **cuerpo a cuerpo** con el **doble de daño** respecto al enemigo base; aparece a partir de la **segunda mitad del sector/nivel**.
+- **IA simplificada:** Todos comparten un objetivo directo según su rol (acercarse al jugador para disparar a distancia o embestir cuerpo a cuerpo), sin máquinas de estado complejas.
 - **Generación aleatoria:** Controlada por un director de dificultad que evalúa:
   1. Posición relativa al jugador (evitar *spawns* encima de la nave).
   2. Cantidad total activa.
-  3. Proporciones entre tipos de enemigos.
+  3. Proporciones entre tipos de enemigos (incorporando al monstruo en la segunda mitad del sector).
 
 ## 4. Dirección Artística y Mapeo al Pipeline
 
@@ -127,12 +129,27 @@ Implementado en `asteroids/src/geometry/AsteroidGenerator.hpp` y `asteroids/src/
 | :--- | :--- | :--- |
 | **Nave principal** | Modelo 3D *low-poly* (bocetos propios) | Malla poligonal + normales + iluminación básica |
 | **Asteroides** | Modelo 3D *low-poly* procedural | Generación por parámetros + sombreado plano/básico |
-| **Enemigos (Aliens)** | *Sprites* 2D *pixel art* animados | *Billboarding* esférico + *alpha testing* |
-| **Proyectiles, Power-ups, Tienda/Objetos** | *Sprites* 2D | *Billboarding* esférico |
+| **Enemigos (Aliens, naves, monstruos)** | *Sprites* 2D *pixel art* animados | *Billboarding* esférico + *alpha testing* |
+| **Proyectiles, Baliza de mejora, XP, Agujero de gusano** | *Sprites* 2D | *Billboarding* esférico + *alpha testing* |
 | **Barreras del sector** | Geometría / Planos límite | Renderizado de malla/rejilla translúcida o líneas 3D |
 | **HUD** | Capa 2D (layout final por definir) | Dibujado 2D al final del frame sobre el *framebuffer* |
 
 **Elementos requeridos en el HUD:** Ataques activos y nivel de mejora, indicador de *Ultimate*, vida, nivel/XP, objetos/mejoras pasivas y radar 3D/2D.
+
+### 4.1. Catálogo de *sprites* y *spritesheets* 2D (versión base)
+
+Activos exportados en PNG RGBA de 8 bits (archivos fuente `.ase` y `.png` en `asteroids/assets/`, con copia histórica en `docs/AsteroidDocs/assets/sprites/`). Los *sprites* actuales de 1 frame no descartan migrar a *spritesheet* animado en iteraciones posteriores; el arte del **jefe final** se pospone temporalmente para priorizar una versión jugable mínima.
+
+| Entidad | Activo en `asteroids/assets/` | Dimensiones PNG | Frame × Cantidad | Registro visual |
+| :--- | :--- | :---: | :---: | :--- |
+| **Alien (distancia)** | `asteroids/assets/alien1SpriteSheetIdle.png` | `128 × 32` | `32 × 32` × `4` | ![[assets/sprites/alien1SpriteSheetIdle.png]] |
+| **Nave alien (distancia)** | `asteroids/assets/naveSpriteSheetAlienIdle.png` | `128 × 32` | `32 × 32` × `4` | ![[assets/sprites/naveSpriteSheetAlienIdle.png]] |
+| **Monstruo (cuerpo a cuerpo, ×2 daño)** | `asteroids/assets/monstruoSpriteSheetIdle.png` | `128 × 32` | `32 × 32` × `4` | ![[assets/sprites/monstruoSpriteSheetIdle.png]] |
+| **Agujero de gusano** | `asteroids/assets/agujeroSpriteSheet.png` | `192 × 48` | `48 × 48` × `4` | ![[assets/sprites/agujeroSpriteSheet.png]] |
+| **Baliza de mejora (aleatoria)** | `asteroids/assets/balizaMejora.png` | `32 × 32` | `32 × 32` × `1` | ![[assets/sprites/balizaMejora.png]] |
+| **Explosión** | `asteroids/assets/explosion.png` | `48 × 48` | `48 × 48` × `1` | ![[assets/sprites/explosion.png]] |
+| **Proyectil** | `asteroids/assets/proyectil.png` | `16 × 16` | `16 × 16` × `1` | ![[assets/sprites/proyectil.png]] |
+| **Orbe de XP** | `asteroids/assets/xp.png` | `16 × 16` | `16 × 16` × `1` | ![[assets/sprites/xp.png]] |
 
 ## 5. Pipeline del Motor Gráfico
 
@@ -187,3 +204,4 @@ La delegación de responsabilidades, los entregables por integrante y el checkli
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-09 19:57:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-09 20:56:50 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-13 18:46:30 -05:00 -->
