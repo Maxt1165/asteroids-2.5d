@@ -28,6 +28,7 @@
 #include "systems/entities.hpp"
 #include "systems/hud.hpp"
 #include "systems/progression.hpp"
+#include "systems/space_backdrop.hpp"
 #include "systems/sprite_anim.hpp"
 
 namespace {
@@ -160,7 +161,7 @@ struct RecursosJuego {
     ast::SpriteTexture texIconoProyectiles; // Amarillo: Cadencia y Proyectiles
     ast::SpriteTexture texIconoNave;        // Celeste: Velocidad, Evasion y Defensa
 
-    std::vector<ast::Vec3> estrellasFondo;
+    ast::FondoEspacial fondoEspacial;
 
     // Tablas precalculadas para el fondo psicodelico (160x90 -> bloques 4x4, 0 sin/cos/sqrt por frame)
     static constexpr int kTunelW = 160;
@@ -208,24 +209,8 @@ struct RecursosJuego {
         texIconoProyectiles = cargarTexturaOFallback("proyectiles.png", ast::Color{250, 215, 65, 255}, ast::Color{160, 130, 25, 255});
         texIconoNave        = cargarTexturaOFallback("mejorasNave.png", ast::Color{85, 220, 255, 255}, ast::Color{35, 120, 165, 255});
 
-        // Campo estelar 3D determinista para referencia espacial
-        estrellasFondo.reserve(140);
-        std::uint32_t s = 987654321u;
-        const auto nextRand = [&s]() noexcept -> float {
-            s = s * 1664525u + 1013904223u;
-            return static_cast<float>((s >> 8) & 0xFFFFu) / 65535.0f;
-        };
-        for (int i = 0; i < 140; ++i) {
-            const float theta = nextRand() * 2.0f * ast::kPi;
-            const float z = nextRand() * 2.0f - 1.0f;
-            const float rXY = std::sqrt(std::max(0.0f, 1.0f - z * z));
-            const float dist = 260.0f + nextRand() * 140.0f;
-            estrellasFondo.push_back(ast::Vec3{
-                rXY * std::cos(theta) * dist,
-                rXY * std::sin(theta) * dist,
-                z * dist
-            });
-        }
+        // Fondo espacial procedural 3D por sector (planetas, anillos, lunas, galaxia, nebulosas, estrellas y agujeros negros)
+        fondoEspacial.inicializar();
 
         // Precalcular LUT de seno [0..255] y coordenadas polares del tunel psicodelico
         for (int i = 0; i < 256; ++i) {
@@ -295,27 +280,6 @@ void dibujarTextoCentrado(
     const int ancho = static_cast<int>(sv.size()) * 6 * escala;
     const int x = std::max(6, (fb.width - ancho) / 2);
     ast::RenderizadorHUD::dibujarTexto(fb, x, y, sv, color, escala);
-}
-
-void dibujarEstrellasFondo(
-    ast::Framebuffer& fb,
-    const std::vector<ast::Vec3>& estrellas,
-    const ast::Camera& camara) noexcept
-{
-    const ast::Mat4 vp = camara.viewProjectionMatrix();
-    const ast::Vec3 camPos = camara.position();
-    for (std::size_t i = 0; i < estrellas.size(); ++i) {
-        const ast::Vec3 mundo = camPos + estrellas[i];
-        const ast::Vec4 clip = vp * ast::toVec4(mundo, 1.0f);
-        if (clip.w <= 0.1f) continue;
-        const ast::ScreenVertex s = ast::clipToScreen(ast::ClipVertex{clip, {}, {}}, fb.width, fb.height);
-        const int px = static_cast<int>(s.x);
-        const int py = static_cast<int>(s.y);
-        if (fb.inBounds(px, py)) {
-            const std::uint8_t brillo = static_cast<std::uint8_t>(120 + (i % 4) * 35);
-            fb.color[fb.pixelIndex(px, py)] = ast::Color{brillo, brillo, static_cast<std::uint8_t>(std::min(255, brillo + 20)), 255};
-        }
-    }
 }
 
 // Configuraciones ajustables en vivo desde el menu de Configuracion (Menu Principal y Pausa).
@@ -509,7 +473,7 @@ void renderizarEscenaJuego(
     const ast::SpriteAnimator& ctrlAgujero) noexcept
 {
     fb.clear(ast::Color{2, 4, 10, 255}, 1.0f);
-    dibujarEstrellasFondo(fb, recursos.estrellasFondo, camara);
+    recursos.fondoEspacial.renderizarSector(fb, camara, progresion.sectorActual, progresion.tiempoTotalPartida);
     dibujarBarrerasSector(fb, sim.limitesArena(), sim.nave.posicion, camara);
 
     const ast::Vec3 dirLuz = ast::normalize(ast::Vec3{0.45f, -0.60f, 0.70f});
@@ -1207,7 +1171,7 @@ void dibujarPantallaMenu(
     camMenu.setPosition(ast::Vec3{-3.8f, -18.5f, 5.2f});
     camMenu.lookAtTarget(ast::Vec3{-2.2f, 0.0f, 0.0f});
 
-    dibujarEstrellasFondo(fb, recursos.estrellasFondo, camMenu);
+    recursos.fondoEspacial.renderizarEspacioBase(fb, camMenu, tiempoAcumulado, 1);
 
     ast::RenderMaterial matNave{};
     matNave.baseColor = ast::Color{170, 210, 245, 255};
@@ -1436,8 +1400,8 @@ void dibujarPantallaFinSector(
 }
 
 // Pantalla final (Victoria / Derrota): misma composicion que la pantalla de estadisticas
-// de fin de sector (panel de estadisticas a la izquierda + nave 3D de cerca a la derecha),
-// pero mostrando el espacio normal con estrellas en lugar del fondo psicodelico.
+// de fin de sector (nave 3D de cerca a la izquierda + panel de estadisticas a la derecha),
+// mostrando el espacio normal con estrellas en lugar del fondo psicodelico.
 void dibujarPantallaFinPartida(
     ast::Framebuffer& fb,
     bool victoria,
@@ -1455,10 +1419,11 @@ void dibujarPantallaFinPartida(
         static_cast<float>(fb.width) / static_cast<float>(fb.height),
         0.1f,
         450.0f);
+    // Encuadre que situa la nave claramente en la mitad izquierda sin solaparse con el panel derecho
     camFin.setPosition(ast::Vec3{10.8f, 3.6f, 4.4f});
-    camFin.lookAtTarget(ast::Vec3{-2.4f, 0.4f, -0.6f});
+    camFin.lookAtTarget(ast::Vec3{1.4f, 4.2f, -0.4f});
 
-    dibujarEstrellasFondo(fb, recursos.estrellasFondo, camFin);
+    recursos.fondoEspacial.renderizarEspacioBase(fb, camFin, tiempoEscena, progresion.sectorActual);
 
     // 2. Nave 3D observada desde la derecha en plano ligeramente inclinado
     const float pitchPlano = victoria ? ast::degToRad(-10.0f) : ast::degToRad(-18.0f);
@@ -1493,11 +1458,11 @@ void dibujarPantallaFinPartida(
         }
     }
 
-    // 3. Panel de estadisticas totales a la izquierda (mismo estilo que fin de sector)
-    const int px = 18;
-    const int py = 20;
+    // 3. Panel de estadisticas totales a la derecha (deja despejada la nave a la izquierda)
     const int pw = 304;
     const int ph = fb.height - 40;
+    const int px = fb.width - pw - 18;
+    const int py = 20;
     const ast::Color colBorde = victoria ? ast::Color{90, 240, 150, 255} : ast::Color{245, 85, 85, 255};
     ast::RenderizadorHUD::dibujarRectanguloRelleno(fb, px, py, pw, ph, ast::Color{10, 16, 30, 255});
     ast::RenderizadorHUD::dibujarRectanguloBorde(fb, px, py, pw, ph, colBorde);
@@ -2153,3 +2118,5 @@ int main() {
 // Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 18:56:00 -05:00
 // Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-13 19:16:00 -05:00
 // Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 23:35:00 -05:00
+// Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-14 00:41:00 -05:00
+// Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-14 00:59:00 -05:00

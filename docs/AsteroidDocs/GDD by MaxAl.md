@@ -255,9 +255,32 @@ Ajustes incorporados tras la integración de audio y las pruebas sucesivas de ju
   - **Sectores 2 y 3:** intervalos de oleadas reducidos a la mitad (`15 s` aliens / `30 s` naves / `45 s` monstruos) y mayor ratio de *spawn* (`8 / 14 / 18` enemigos máx.).
   - **Jefe Final:** vida duplicada a **`7800 HP`**.
 
+## 10. Pulido de Interfaz, Sprint, Balance Incremental y Fondo Espacial
+
+Actualizaciones de presentación, jugabilidad, audio y ambientación implementadas sobre `asteroids/main.cpp`, `asteroids/src/systems/progression.hpp`, `asteroids/src/systems/space_backdrop.hpp` y `asteroids/src/core/music_player.hpp/.cpp`:
+
+- **Interfaz, menús y rendimiento:**
+  - Navegación completa en menú principal (`JUGAR`, `CONFIGURACION`, `CONTROLES`, `SALIR`), pausa y selector de mejoras mediante **clic izquierdo**, **`Enter`** y **`Espacio`** (eliminando el clic derecho y textos guía redundantes).
+  - Menú de configuración en vivo para volumen maestro, OST, SFX, sensibilidad de ratón e inversión de eje Y.
+  - Tarjetas de mejora con esquinas redondeadas, paleta por categoría e iconos `32×32` (`diana.png`, `dirigido.png`, `hp.png`, `proyectiles.png`, `mejorasNave.png`) y botón de **Shuffle** (`-10 XP` acumulativo para el siguiente nivel).
+  - Barreras del sector visibles únicamente por proximidad al borde del `AABB`.
+  - Optimización de CPU en `Pausa` y `SeleccionMejora` (captura única de fondo oscurecido) y en el túnel psicodélico de fin de sector mediante tablas precalculadas (`160×90` en bloques `4×4`).
+  - **Pantallas de estadísticas:** fin de sector con viaje por agujero de gusano (fondo psicodélico, nave 3D y panel izquierdo); pantalla final (`Victoria` / `Derrota`) con panel de estadísticas totales ubicado a la **derecha** para despejar la nave 3D a la izquierda sobre el espacio normal.
+- **OST del Jefe Final:**
+  - Al derrotar al jefe, `BossFight_Cinturon de Asteroides.wav` transiciona suavemente a su cierre (`2:44` → silencio en `2:54`) y posteriormente inicia `Default_Sector Cero (16-Bit).wav` desde **`0:13`** (`13.0 s`).
+- **Mecánica de Sprint (`Shift`) y balance incremental:**
+  - Pulsar **`Shift`** impulsa la nave hacia su dirección de apuntado (`25.0` u base en `0.24 s`, recarga base `3.0 s`) con indicador `SPRINT` en el HUD y dos mejoras celestes dedicadas: **Sprint Recarga** (`-0.5 s`, mínimo `0.5 s`) y **Sprint Alcance** (`+25%`, tope `70.0` u), además de **Velocidad +15%**.
+  - Ratio de aparición incremental a lo largo de cada sector (`1.0× → 1.75×`, más escalado por sector y aparición en parejas en la segunda mitad de Sector 2+), daño base calibrado a `10.5` (`21` en monstruos) y escalado temporal de vida de **`+12%` cada `25 s`**.
+- **Fondo espacial 3D procedural por sector (`ast::FondoEspacial`):**
+  - **Común en los 3 escenarios:** nebulosas aditivas suaves con paleta diferenciada por fase, ~`280` estrellas lejanas parpadeantes con tintes astronómicos y 2 **agujeros negros** por sector con disco de acreción inclinado y horizonte de sucesos.
+  - **Sector 1:** dos planetas grandes cercanos — uno con cinturón de asteroides 3D (`~210` rocas orbitales) y otro oceánico-celeste con **dos lunas** orbitantes.
+  - **Sector 2:** el mismo planeta con cinturón de asteroides visto desde el lado opuesto (contraluz e inclinación especular) frente a otros **dos planetas grandes** (carmesí y esmeralda).
+  - **Sector 3:** planeta con cinturón de asteroides pequeño en la lejanía y una **galaxia espiral 3D** de 4 brazos al frente del jugador.
+
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-09 19:57:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-09 20:56:50 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-13 18:46:30 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 19:13:30 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-13 20:19:00 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-14 01:32:00 -05:00 -->

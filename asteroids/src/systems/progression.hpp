@@ -393,16 +393,16 @@ public:
 
     [[nodiscard]] float factorEscaladoSector() const noexcept {
         const float baseSector = (sectorActual == 1) ? 1.0f
-                               : (sectorActual == 2) ? 1.35f
-                                                     : 1.75f;
+                               : (sectorActual == 2) ? 1.40f
+                                                     : 1.85f;
         const float sobretiempo = 1.0f + (tiempoSobretiempo * config.tasaSobretiempoPorSeg);
         return baseSector * sobretiempo;
     }
 
-    // Escalado progresivo de vida: +10% cada 25 segundos transcurridos (+ sobretiempo).
+    // Escalado progresivo de vida: +12% cada 25 segundos transcurridos (+ sobretiempo).
     [[nodiscard]] float factorVidaTiempo() const noexcept {
         const int pasos25s = static_cast<int>(tiempoTotalPartida / 25.0f);
-        const float escalaTiempo = 1.0f + (0.10f * static_cast<float>(pasos25s));
+        const float escalaTiempo = 1.0f + (0.12f * static_cast<float>(pasos25s));
         const float sobretiempo = 1.0f + (tiempoSobretiempo * config.tasaSobretiempoPorSeg);
         return escalaTiempo * sobretiempo;
     }
@@ -1345,12 +1345,12 @@ private:
         e.xpOtorgada = 3.0f * factorXPSector() * factorVidaTiempo();
 
         const float escVida = factorVidaTiempo();
-        const float danoBase = 9.0f * escala; // Calibrado para evitar instakill del monstruo (18 base)
+        const float danoBase = 10.5f * escala; // Dificultad ligeramente mayor sin volver al instakill
         if (tipo == TipoEnemigo::Monstruo) {
             e.radio = 2.4f;
             e.vida = 35.75f * escVida;
             e.vidaMaxima = e.vida;
-            e.velocidadMovimiento = 14.0f;
+            e.velocidadMovimiento = 15.2f;
             e.distanciaPreferida = 0.5f;
             e.danoContacto = danoBase * 2.0f;
             e.danoProyectil = 0.0f;
@@ -1361,23 +1361,23 @@ private:
             e.radio = 2.2f;
             e.vida = 27.3f * escVida;
             e.vidaMaxima = e.vida;
-            e.velocidadMovimiento = 11.5f;
+            e.velocidadMovimiento = 12.5f;
             e.distanciaPreferida = 24.0f;
             e.danoContacto = danoBase;
             e.danoProyectil = danoBase;
-            e.cooldownDisparo = 2.1f;
-            e.temporizadorDisparo = 1.0f;
+            e.cooldownDisparo = 1.85f;
+            e.temporizadorDisparo = 0.90f;
             e.puntos = 200;
         } else {
             e.radio = 2.0f;
             e.vida = 20.8f * escVida;
             e.vidaMaxima = e.vida;
-            e.velocidadMovimiento = 10.0f;
+            e.velocidadMovimiento = 11.0f;
             e.distanciaPreferida = 20.0f;
             e.danoContacto = danoBase;
             e.danoProyectil = danoBase;
-            e.cooldownDisparo = 2.4f;
-            e.temporizadorDisparo = 1.2f;
+            e.cooldownDisparo = 2.15f;
+            e.temporizadorDisparo = 1.05f;
             e.puntos = 150;
         }
 
@@ -1393,18 +1393,26 @@ private:
     }
 
     void actualizarSpawning(SistemaEntidades& sim, float dt) {
-        const float factorRate = 1.0f + (tiempoSobretiempo * config.tasaSobretiempoPorSeg);
-        const int maxAst = config.maxAsteroidesBase + (sectorActual - 1) * 3;
-        const int maxEne = (sectorActual == 1) ? 8
-                         : (sectorActual == 2) ? 14
-                                               : 18;
+        // Ratio de aparicion incremental a lo largo del sector (1.0x -> 1.75x) + escalado por sector + sobretiempo
+        const float progresoSector = std::clamp(
+            tiempoEnSector / std::max(1.0f, config.duracionSectorSegundos), 0.0f, 1.5f);
+        const float tasaIncremental =
+            1.0f + (progresoSector * 0.75f) + (static_cast<float>(sectorActual - 1) * 0.18f);
+        const float factorRate =
+            tasaIncremental * (1.0f + (tiempoSobretiempo * config.tasaSobretiempoPorSeg));
 
-        const float cdAstBase = (sectorActual == 1) ? 2.4f
-                              : (sectorActual == 2) ? 1.5f
-                                                    : 1.2f;
-        const float cdEneBase = (sectorActual == 1) ? 3.0f
+        const int maxAst = config.maxAsteroidesBase + (sectorActual - 1) * 4 + static_cast<int>(progresoSector * 4.0f);
+        const int maxEneBase = (sectorActual == 1) ? 10
+                             : (sectorActual == 2) ? 17
+                                                   : 22;
+        const int maxEne = maxEneBase + static_cast<int>(progresoSector * 4.0f);
+
+        const float cdAstBase = (sectorActual == 1) ? 2.10f
                               : (sectorActual == 2) ? 1.35f
                                                     : 1.05f;
+        const float cdEneBase = (sectorActual == 1) ? 2.50f
+                              : (sectorActual == 2) ? 1.20f
+                                                    : 0.90f;
 
         temporizadorSpawnAsteroide_ -= dt * factorRate;
         if (temporizadorSpawnAsteroide_ <= 0.0f) {
@@ -1418,8 +1426,7 @@ private:
             if (faseOleadaAnunciada_ < 1) {
                 faseOleadaAnunciada_ = 1;
                 temporizadorSpawnEnemigo_ = 0.0f;
-                // En Sector 2+ lanzar una oleada inicial inmediata de 3 aliens para acompañar la potencia del jugador
-                const int oleadaInicial = (sectorActual >= 2) ? 3 : 1;
+                const int oleadaInicial = (sectorActual >= 2) ? 4 : 2;
                 for (int i = 0; i < oleadaInicial && static_cast<int>(sim.enemigos.size()) < maxEne; ++i) {
                     generarEnemigo(sim, TipoEnemigo::Alien, true);
                 }
@@ -1427,7 +1434,7 @@ private:
             }
             if (tiempoEnSector >= umbralNavesSector() && faseOleadaAnunciada_ < 2) {
                 faseOleadaAnunciada_ = 2;
-                const int oleadaNaves = (sectorActual >= 2) ? 2 : 1;
+                const int oleadaNaves = (sectorActual >= 2) ? 3 : 2;
                 for (int i = 0; i < oleadaNaves && static_cast<int>(sim.enemigos.size()) < maxEne; ++i) {
                     generarEnemigo(sim, TipoEnemigo::NaveAlien, true);
                 }
@@ -1435,7 +1442,7 @@ private:
             }
             if (enSegundaMitadSector() && faseOleadaAnunciada_ < 3) {
                 faseOleadaAnunciada_ = 3;
-                const int oleadaMonstruos = (sectorActual >= 2) ? 2 : 1;
+                const int oleadaMonstruos = (sectorActual >= 2) ? 3 : 2;
                 for (int i = 0; i < oleadaMonstruos && static_cast<int>(sim.enemigos.size()) < maxEne; ++i) {
                     generarEnemigo(sim, TipoEnemigo::Monstruo, true);
                 }
@@ -1446,6 +1453,16 @@ private:
             if (temporizadorSpawnEnemigo_ <= 0.0f) {
                 if (static_cast<int>(sim.enemigos.size()) < maxEne) {
                     generarEnemigo(sim, TipoEnemigo::Alien, false);
+                    // En segunda mitad de Sector 2+, probabilidad de aparicion en pareja
+                    if (enSegundaMitadSector() && sectorActual >= 2 &&
+                        static_cast<int>(sim.enemigos.size()) < maxEne)
+                    {
+                        std::uniform_real_distribution<float> distDoble(0.0f, 1.0f);
+                        const float probDoble = (sectorActual >= 3) ? 0.45f : 0.30f;
+                        if (distDoble(rng_) < probDoble) {
+                            generarEnemigo(sim, TipoEnemigo::Alien, false);
+                        }
+                    }
                 }
                 temporizadorSpawnEnemigo_ = cdEneBase;
             }
@@ -1592,3 +1609,4 @@ private:
 }  // namespace ast
 
 // Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 19:50:00 -05:00
+// Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-14 00:41:00 -05:00
