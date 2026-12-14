@@ -393,16 +393,16 @@ public:
 
     [[nodiscard]] float factorEscaladoSector() const noexcept {
         const float baseSector = (sectorActual == 1) ? 1.0f
-                               : (sectorActual == 2) ? 1.40f
-                                                     : 1.85f;
+                               : (sectorActual == 2) ? 1.50f
+                                                     : 2.05f;
         const float sobretiempo = 1.0f + (tiempoSobretiempo * config.tasaSobretiempoPorSeg);
         return baseSector * sobretiempo;
     }
 
-    // Escalado progresivo de vida: +12% cada 25 segundos transcurridos (+ sobretiempo).
+    // Escalado progresivo de vida: +16% cada 25 segundos transcurridos (+ sobretiempo).
     [[nodiscard]] float factorVidaTiempo() const noexcept {
         const int pasos25s = static_cast<int>(tiempoTotalPartida / 25.0f);
-        const float escalaTiempo = 1.0f + (0.12f * static_cast<float>(pasos25s));
+        const float escalaTiempo = 1.0f + (0.16f * static_cast<float>(pasos25s));
         const float sobretiempo = 1.0f + (tiempoSobretiempo * config.tasaSobretiempoPorSeg);
         return escalaTiempo * sobretiempo;
     }
@@ -1345,12 +1345,12 @@ private:
         e.xpOtorgada = 3.0f * factorXPSector() * factorVidaTiempo();
 
         const float escVida = factorVidaTiempo();
-        const float danoBase = 10.5f * escala; // Dificultad ligeramente mayor sin volver al instakill
+        const float danoBase = 11.5f * escala; // Dificultad creciente mas exigente (23 base en monstruo)
         if (tipo == TipoEnemigo::Monstruo) {
             e.radio = 2.4f;
             e.vida = 35.75f * escVida;
             e.vidaMaxima = e.vida;
-            e.velocidadMovimiento = 15.2f;
+            e.velocidadMovimiento = 16.0f;
             e.distanciaPreferida = 0.5f;
             e.danoContacto = danoBase * 2.0f;
             e.danoProyectil = 0.0f;
@@ -1361,23 +1361,23 @@ private:
             e.radio = 2.2f;
             e.vida = 27.3f * escVida;
             e.vidaMaxima = e.vida;
-            e.velocidadMovimiento = 12.5f;
+            e.velocidadMovimiento = 13.0f;
             e.distanciaPreferida = 24.0f;
             e.danoContacto = danoBase;
             e.danoProyectil = danoBase;
-            e.cooldownDisparo = 1.85f;
-            e.temporizadorDisparo = 0.90f;
+            e.cooldownDisparo = 1.65f;
+            e.temporizadorDisparo = 0.85f;
             e.puntos = 200;
         } else {
             e.radio = 2.0f;
             e.vida = 20.8f * escVida;
             e.vidaMaxima = e.vida;
-            e.velocidadMovimiento = 11.0f;
+            e.velocidadMovimiento = 11.5f;
             e.distanciaPreferida = 20.0f;
             e.danoContacto = danoBase;
             e.danoProyectil = danoBase;
-            e.cooldownDisparo = 2.15f;
-            e.temporizadorDisparo = 1.05f;
+            e.cooldownDisparo = 1.95f;
+            e.temporizadorDisparo = 0.95f;
             e.puntos = 150;
         }
 
@@ -1393,26 +1393,26 @@ private:
     }
 
     void actualizarSpawning(SistemaEntidades& sim, float dt) {
-        // Ratio de aparicion incremental a lo largo del sector (1.0x -> 1.75x) + escalado por sector + sobretiempo
+        // Ratio de aparicion incremental a lo largo del sector (1.0x -> 2.10x) + escalado por sector + sobretiempo
         const float progresoSector = std::clamp(
             tiempoEnSector / std::max(1.0f, config.duracionSectorSegundos), 0.0f, 1.5f);
         const float tasaIncremental =
-            1.0f + (progresoSector * 0.75f) + (static_cast<float>(sectorActual - 1) * 0.18f);
+            1.0f + (progresoSector * 1.10f) + (static_cast<float>(sectorActual - 1) * 0.25f);
         const float factorRate =
             tasaIncremental * (1.0f + (tiempoSobretiempo * config.tasaSobretiempoPorSeg));
 
-        const int maxAst = config.maxAsteroidesBase + (sectorActual - 1) * 4 + static_cast<int>(progresoSector * 4.0f);
-        const int maxEneBase = (sectorActual == 1) ? 10
-                             : (sectorActual == 2) ? 17
-                                                   : 22;
-        const int maxEne = maxEneBase + static_cast<int>(progresoSector * 4.0f);
+        const int maxAst = config.maxAsteroidesBase + (sectorActual - 1) * 4 + static_cast<int>(progresoSector * 5.0f);
+        const int maxEneBase = (sectorActual == 1) ? 12
+                             : (sectorActual == 2) ? 19
+                                                   : 25;
+        const int maxEne = maxEneBase + static_cast<int>(progresoSector * 5.0f);
 
-        const float cdAstBase = (sectorActual == 1) ? 2.10f
-                              : (sectorActual == 2) ? 1.35f
-                                                    : 1.05f;
-        const float cdEneBase = (sectorActual == 1) ? 2.50f
-                              : (sectorActual == 2) ? 1.20f
-                                                    : 0.90f;
+        const float cdAstBase = (sectorActual == 1) ? 1.95f
+                              : (sectorActual == 2) ? 1.25f
+                                                    : 0.95f;
+        const float cdEneBase = (sectorActual == 1) ? 2.25f
+                              : (sectorActual == 2) ? 1.10f
+                                                    : 0.85f;
 
         temporizadorSpawnAsteroide_ -= dt * factorRate;
         if (temporizadorSpawnAsteroide_ <= 0.0f) {
@@ -1453,12 +1453,14 @@ private:
             if (temporizadorSpawnEnemigo_ <= 0.0f) {
                 if (static_cast<int>(sim.enemigos.size()) < maxEne) {
                     generarEnemigo(sim, TipoEnemigo::Alien, false);
-                    // En segunda mitad de Sector 2+, probabilidad de aparicion en pareja
-                    if (enSegundaMitadSector() && sectorActual >= 2 &&
+                    // En segunda mitad de cualquier sector, probabilidad creciente de aparicion en pareja
+                    if (enSegundaMitadSector() &&
                         static_cast<int>(sim.enemigos.size()) < maxEne)
                     {
                         std::uniform_real_distribution<float> distDoble(0.0f, 1.0f);
-                        const float probDoble = (sectorActual >= 3) ? 0.45f : 0.30f;
+                        const float probDoble = (sectorActual >= 3) ? 0.55f
+                                              : (sectorActual == 2) ? 0.40f
+                                                                    : 0.22f;
                         if (distDoble(rng_) < probDoble) {
                             generarEnemigo(sim, TipoEnemigo::Alien, false);
                         }
@@ -1610,3 +1612,4 @@ private:
 
 // Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 19:50:00 -05:00
 // Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-14 00:41:00 -05:00
+// Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-14 01:47:00 -05:00

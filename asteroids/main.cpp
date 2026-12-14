@@ -220,8 +220,8 @@ struct RecursosJuego {
         tunelInvDist.resize(static_cast<std::size_t>(kTunelW * kTunelH));
         tunelAng.resize(static_cast<std::size_t>(kTunelW * kTunelH));
         tunelBrillo.resize(static_cast<std::size_t>(kTunelW * kTunelH));
-        const float cxT = static_cast<float>(kTunelW) * 0.64f;
-        const float cyT = static_cast<float>(kTunelH) * 0.56f;
+        const float cxT = static_cast<float>(kTunelW) * 0.26f;
+        const float cyT = static_cast<float>(kTunelH) * 0.54f;
         const float invH = 1.0f / static_cast<float>(kTunelH);
         for (int y = 0; y < kTunelH; ++y) {
             const float dy = (static_cast<float>(y) - cyT) * invH;
@@ -1283,9 +1283,9 @@ void dibujarPantallaFinSector(
         }
     }
 
-    // Estelas radiales de hipervelocidad saliendo del punto de fuga
-    const float cx = static_cast<float>(fb.width) * 0.64f;
-    const float cy = static_cast<float>(fb.height) * 0.56f;
+    // Estelas radiales de hipervelocidad saliendo del punto de fuga (mitad izquierda, detras de la nave)
+    const float cx = static_cast<float>(fb.width) * 0.26f;
+    const float cy = static_cast<float>(fb.height) * 0.54f;
     for (int i = 0; i < 24; ++i) {
         const float ang = static_cast<float>(i) * (2.0f * ast::kPi / 24.0f) + std::sin(tiempoEscena * 0.5f) * 0.2f;
         const float fase = std::fmod(tiempoEscena * 1.9f + static_cast<float>(i) * 0.37f, 1.0f);
@@ -1302,14 +1302,14 @@ void dibujarPantallaFinSector(
     }
 
     // 2. Nave 3D de cerca observada desde la derecha, en plano inclinado ligeramente hacia abajo,
-    //    moviendose de adelante hacia atras simulando viaje rapido
+    //    moviendose de adelante hacia atras simulando viaje rapido (encuadrada a la izquierda)
     ast::Camera camViaje(
         ast::degToRad(52.0f),
         static_cast<float>(fb.width) / static_cast<float>(fb.height),
         0.1f,
         300.0f);
     camViaje.setPosition(ast::Vec3{10.8f, 3.6f, 4.4f});
-    camViaje.lookAtTarget(ast::Vec3{-2.4f, 0.4f, -0.6f});
+    camViaje.lookAtTarget(ast::Vec3{1.4f, 4.6f, -0.4f});
 
     const float pitchPlano = ast::degToRad(-12.0f);
     const float avance = std::sin(tiempoEscena * 2.2f) * 2.4f + std::sin(tiempoEscena * 5.8f) * 0.22f;
@@ -1345,11 +1345,11 @@ void dibujarPantallaFinSector(
         ast::renderLine3D(fb, p0, p1, camViaje, ast::Color{110, 245, 255, 255});
     }
 
-    // 3. Panel de estadisticas opaco a la izquierda apareciendo progresivamente + boton CONTINUAR
-    const int px = 18;
-    const int py = 24;
+    // 3. Panel de estadisticas opaco a la derecha (deja despejada la nave a la izquierda)
     const int pw = 296;
     const int ph = fb.height - 48;
+    const int px = fb.width - pw - 18;
+    const int py = 24;
     ast::RenderizadorHUD::dibujarRectanguloRelleno(fb, px, py, pw, ph, ast::Color{10, 16, 32, 255});
     ast::RenderizadorHUD::dibujarRectanguloBorde(fb, px, py, pw, ph, ast::Color{140, 225, 255, 255});
 
@@ -1419,9 +1419,9 @@ void dibujarPantallaFinPartida(
         static_cast<float>(fb.width) / static_cast<float>(fb.height),
         0.1f,
         450.0f);
-    // Encuadre que situa la nave claramente en la mitad izquierda sin solaparse con el panel derecho
+    // Encuadre que situa la nave claramente en el tercio izquierdo sin solaparse con el panel derecho
     camFin.setPosition(ast::Vec3{10.8f, 3.6f, 4.4f});
-    camFin.lookAtTarget(ast::Vec3{1.4f, 4.2f, -0.4f});
+    camFin.lookAtTarget(ast::Vec3{1.4f, 4.6f, -0.4f});
 
     recursos.fondoEspacial.renderizarEspacioBase(fb, camFin, tiempoEscena, progresion.sectorActual);
 
@@ -2120,3 +2120,4 @@ int main() {
 // Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 23:35:00 -05:00
 // Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-14 00:41:00 -05:00
 // Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-14 00:59:00 -05:00
+// Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-14 01:47:00 -05:00
