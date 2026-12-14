@@ -42,6 +42,15 @@ Videojuego de acción espacial *roguelite* / supervivencia en C++20 construido s
 - `asteroids/cmake/windows.cmake`: *toolchain* para compilación cruzada con MinGW.
 - `docs/AsteroidDocs/`: GDD, diseño técnico, bitácoras y capturas en bóveda de Obsidian.
 
+## Documentación interna (bóveda de Obsidian)
+
+Toda la documentación de diseño y desarrollo se encuentra en la bóveda de Obsidian ubicada en `docs/AsteroidDocs/` (puede abrirse directamente como bóveda en **Obsidian** o consultarse en Markdown):
+
+- **GDD:** `docs/AsteroidDocs/GDD by MaxAl.md`
+- **Bitácoras de desarrollo:** `docs/AsteroidDocs/Bitácoras/`
+- **Diseño técnico, contratos y decisiones:** `docs/AsteroidDocs/diseño/` e `docs/AsteroidDocs/Investigacion Preliminar/`
+- **Índice y seguimiento:** `docs/AsteroidDocs/Índice Principal.md`, `docs/AsteroidDocs/Tablón de tareas by MaxAl.md` e `docs/AsteroidDocs/Instrucciones para el equipo by MaxAl.md`
+
 ## Compilar y ejecutar
 
 ### Requisitos
@@ -139,3 +148,4 @@ Las compilaciones, los temporales y la configuración local de Obsidian se exclu
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-11-19 14:52:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-14 12:40:11 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-14 13:22:56 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-14 15:13:58 -05:00 -->
