@@ -5,6 +5,16 @@
 
 namespace ast {
 
+// Entradas adicionales aisladas de Raylib dentro de src/core/
+// (clic izquierdo, Enter y Shift para sprint) sin modificar core/input.hpp.
+struct EntradaExtra {
+    bool clicIzquierdoPulsado{false};
+    bool enterPulsado{false};
+    bool shiftPulsado{false};
+};
+
+[[nodiscard]] EntradaExtra leerEntradaExtra() noexcept;
+
 enum class PistaOST {
     Ninguna,
     Menu,
@@ -13,12 +23,15 @@ enum class PistaOST {
 };
 
 // Reproductor de musica en streaming (OST) aislado de Raylib mediante PIMPL y RAII.
-// Implementa el loop personalizado de Sector Cero (al llegar a 2:28 vuelve a 0:13)
-// y la transicion suave (crossfade) hacia el final en 2:28 al cruzar el agujero de gusano.
+// - Sector Cero: al llegar a 2:28 vuelve a 0:13; al cruzar agujero hace crossfade a 2:28 hasta el final.
+// - BossFight: al morir el jefe hace crossfade al cierre en 2:44 hasta el final y luego inicia
+//   Sector Cero con transicion suave en 0:13.
 class ReproductorOST {
 public:
     static constexpr float kInicioLoopSectorCero = 13.0f;  // 0:13
     static constexpr float kFinLoopSectorCero    = 148.0f; // 2:28
+    static constexpr float kInicioOutroBoss      = 164.0f; // 2:44 (cierre final del OST del jefe)
+    static constexpr float kFinEfectivoBoss      = 174.0f; // 2:54 (inicio de silencio final)
 
     ReproductorOST();
     ~ReproductorOST();
@@ -34,11 +47,15 @@ public:
         const std::string& rutaSectorCero,
         const std::string& rutaBossFight);
 
-    void cambiarA(PistaOST pista, float duracionCrossfade = 0.8f) noexcept;
+    void cambiarA(PistaOST pista, float duracionCrossfade = 0.8f, float posicionInicial = 0.0f) noexcept;
 
     // Transiciona suavemente Sector Cero a 2:28 (148s) y deja reproducir hasta el final.
-    // Si reiniciarTrasOutro es true, vuelve a reproducir Sector Cero desde 0:00 al concluir el outro.
+    // Si reiniciarTrasOutro es true, vuelve a reproducir Sector Cero al concluir el outro.
     void activarOutroSectorCero(bool reiniciarTrasOutro, float duracionTransicion = 0.85f) noexcept;
+
+    // Transiciona suavemente el OST del jefe a su cierre final (2:44) y, al terminar,
+    // inicia Sector Cero con transicion suave en 0:13.
+    void activarOutroBossYContinuarSectorCero(float duracionTransicion = 0.85f) noexcept;
 
     void detenerSuave(float duracionFadeOut = 0.8f) noexcept;
     void establecerVolumenBase(float volumen) noexcept;
@@ -48,6 +65,7 @@ public:
 
     [[nodiscard]] PistaOST pistaActual() const noexcept;
     [[nodiscard]] bool enOutroSectorCero() const noexcept;
+    [[nodiscard]] bool enOutroBoss() const noexcept;
     [[nodiscard]] float tiempoSectorCero() const noexcept;
 
 private:
@@ -57,4 +75,4 @@ private:
 
 }  // namespace ast
 
-// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 19:29:00 -05:00
+// Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 23:28:00 -05:00

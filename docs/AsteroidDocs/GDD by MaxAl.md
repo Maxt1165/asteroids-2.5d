@@ -233,7 +233,7 @@ Ajustes incorporados tras la integración de audio y las pruebas sucesivas de ju
 - **Música en streaming (`ast::ReproductorOST` en `asteroids/src/core/music_player.hpp/.cpp`):**
   - `Main Menu Version.wav`: bucle continuo en el menú principal.
   - `Default_Sector Cero (16-Bit).wav`: bucle personalizado durante los sectores; al llegar a `2:28` (`148 s`) regresa a `0:13` (`13 s`). Al cruzar un **agujero de gusano** (o escapar en Victoria), transiciona suavemente (*crossfade* de `0.85 s`) hacia `2:28` para reproducir el cierre natural de la pista.
-  - `BossFight_Cinturón de Asteroides.wav`: entra con *crossfade* al invocar al jefe final y retorna suavemente a `Sector Cero` al derrotarlo.
+  - `BossFight_Cinturon de Asteroides.wav`: entra con *crossfade* al invocar al jefe final y retorna suavemente a `Sector Cero` al derrotarlo.
   - Atenuación automática (`35%`) durante `Pausa` y `SeleccionMejora`.
 
 ### 9.2. Correcciones de balance y mecánicas (segundo testeo)

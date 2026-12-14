@@ -33,7 +33,7 @@ enum class TipoEnemigo {
     return TipoEnemigo::Alien;
 }
 
-// Catalogo extendido de mejoras (las 12 del GDD + suma de proyectil teledirigido).
+// Catalogo extendido de mejoras (12 del GDD + proy. teledirigido + velocidad + sprint).
 enum class TipoMejoraExt {
     Dano,
     Proyectiles,
@@ -47,8 +47,52 @@ enum class TipoMejoraExt {
     VelocidadAtaque,
     AtaqueTeledirigido,
     ProyectilTeledirigido,
-    Defensa
+    Defensa,
+    VelocidadNave,
+    RecargaSprint,
+    DistanciaSprint
 };
+
+// Categorias visuales y codigo de colores de tarjetas de mejora:
+// - Dano (Roja, diana.png)
+// - Teledirigido (Verde, dirigido.png)
+// - HP (Rosa, hp.png)
+// - Proyectiles (Amarilla, proyectiles.png)
+// - Nave (Celeste, mejorasNave.png)
+enum class CategoriaMejora {
+    Dano,
+    Teledirigido,
+    HP,
+    Proyectiles,
+    Nave
+};
+
+[[nodiscard]] constexpr CategoriaMejora categoriaDeMejora(TipoMejoraExt tipo) noexcept {
+    switch (tipo) {
+        case TipoMejoraExt::Dano:
+        case TipoMejoraExt::ProbCritico:
+        case TipoMejoraExt::DanoCritico:
+            return CategoriaMejora::Dano;
+        case TipoMejoraExt::AtaqueTeledirigido:
+        case TipoMejoraExt::ProyectilTeledirigido:
+        case TipoMejoraExt::Alcance:
+            return CategoriaMejora::Teledirigido;
+        case TipoMejoraExt::HpMaximo:
+        case TipoMejoraExt::Regeneracion:
+        case TipoMejoraExt::VelocidadRegeneracion:
+            return CategoriaMejora::HP;
+        case TipoMejoraExt::VelocidadAtaque:
+        case TipoMejoraExt::Proyectiles:
+            return CategoriaMejora::Proyectiles;
+        case TipoMejoraExt::Evasion:
+        case TipoMejoraExt::Defensa:
+        case TipoMejoraExt::VelocidadNave:
+        case TipoMejoraExt::RecargaSprint:
+        case TipoMejoraExt::DistanciaSprint:
+            return CategoriaMejora::Nave;
+    }
+    return CategoriaMejora::Nave;
+}
 
 struct BalizaMejora {
     Vec3 posicion{0.0f, 0.0f, 0.0f};
@@ -134,6 +178,42 @@ struct EfectoExplosion {
     float tiempoRestante{0.45f};
 };
 
+// Estadisticas acumuladas por sector y en toda la partida.
+struct EstadisticasSector {
+    int asteroidesDestruidos{0};
+    int aliensDestruidos{0};
+    int navesDestruidas{0};
+    int monstruosDestruidos{0};
+    float danoTotalInfligido{0.0f};
+
+    void reiniciar() noexcept {
+        asteroidesDestruidos = 0;
+        aliensDestruidos = 0;
+        navesDestruidas = 0;
+        monstruosDestruidos = 0;
+        danoTotalInfligido = 0.0f;
+    }
+
+    void acumularDesde(const EstadisticasSector& otro) noexcept {
+        asteroidesDestruidos += otro.asteroidesDestruidos;
+        aliensDestruidos += otro.aliensDestruidos;
+        navesDestruidas += otro.navesDestruidas;
+        monstruosDestruidos += otro.monstruosDestruidos;
+        danoTotalInfligido += otro.danoTotalInfligido;
+    }
+};
+
+// Snapshot previo a SistemaEntidades::actualizarMundo para medir bajas y dano exacto.
+struct SnapshotMundo {
+    std::vector<Vec3> posAsteroides;
+    std::vector<Vec3> posEnemigos;
+    int aliens{0};
+    int naves{0};
+    int monstruos{0};
+    float sumaVidaAsteroides{0.0f};
+    float sumaVidaEnemigos{0.0f};
+};
+
 // Configuracion de progresion por sectores y director de dificultad.
 struct ConfiguracionProgresion {
     int totalSectores{3};
@@ -183,15 +263,38 @@ public:
     bool disparoTeledirigidoEsteFrame{false};
 
     // Cola de selecciones de mejora por niveles subidos (ej. baliza +100/+200 XP)
+    // y penalizacion acumulativa de -10 XP por cada shuffle/reroll de tarjetas.
     int mejorasEnCola{0};
+    int rollsEnSeleccionActual{0};
+    float penalizacionXPShuffleAcumulada{0.0f};
     std::array<TipoMejoraExt, 3> tiposOpcionesActuales{
         TipoMejoraExt::Dano, TipoMejoraExt::HpMaximo, TipoMejoraExt::VelocidadAtaque};
     bool recogioBalizaEsteFrame{false};
     bool subioNivelEsteFrame{false};
 
+    // Sistema de Sprint (tecla Shift):
+    // Impulsa la nave hacia donde apunta una distancia base de ~2.5x el largo de la nave (25 u).
+    // Recarga base de 3.0 s reducible con mejoras hasta 0.5 s.
+    static constexpr float kCooldownSprintMinimo = 0.50f;
+    static constexpr float kDistanciaSprintMaxima = 70.0f;
+    float distanciaSprint{25.0f};        // ~2.5x largo de nave.obj (10 u)
+    float duracionSprint{0.24f};
+    float cooldownSprint{3.00f};         // Base 3.0 s hasta 0.5 s
+    float temporizadorCooldownSprint{0.0f};
+    float tiempoSprintRestante{0.0f};
+    Vec3 direccionSprint{0.0f, 1.0f, 0.0f};
+    bool sprintActivoEsteFrame{false};
+
     // Aviso en pantalla (baliza de mejora, apertura de agujero, llegada de jefe, etc.).
     const char* textoAviso{nullptr};
     float tiempoAvisoRestante{0.0f};
+
+    // Transicion entre sectores (pantalla de fin de escenario con estadisticas)
+    bool transicionSectorPendiente{false};
+    int sectorCompletado{0};
+    EstadisticasSector statsSectorActual{};
+    EstadisticasSector statsUltimoSector{};
+    EstadisticasSector statsPartida{};
 
     bool victoriaAlcanzada{false};
 
@@ -221,10 +324,26 @@ public:
         disparoTeledirigidoEsteFrame = false;
 
         mejorasEnCola = 0;
+        rollsEnSeleccionActual = 0;
+        penalizacionXPShuffleAcumulada = 0.0f;
         recogioBalizaEsteFrame = false;
         subioNivelEsteFrame = false;
+
+        distanciaSprint = 25.0f;
+        duracionSprint = 0.24f;
+        cooldownSprint = 3.00f;
+        temporizadorCooldownSprint = 0.0f;
+        tiempoSprintRestante = 0.0f;
+        direccionSprint = Vec3{0.0f, 1.0f, 0.0f};
+        sprintActivoEsteFrame = false;
+
         textoAviso = nullptr;
         tiempoAvisoRestante = 0.0f;
+        transicionSectorPendiente = false;
+        sectorCompletado = 0;
+        statsSectorActual.reiniciar();
+        statsUltimoSector.reiniciar();
+        statsPartida.reiniciar();
         victoriaAlcanzada = false;
         temporizadorSpawnAsteroide_ = 0.5f;
         temporizadorSpawnEnemigo_ = 2.0f;
@@ -319,6 +438,33 @@ public:
         return mejorasEnCola > 0;
     }
 
+    [[nodiscard]] bool sprintListo() const noexcept {
+        return temporizadorCooldownSprint <= 0.0f && tiempoSprintRestante <= 0.0f;
+    }
+
+    [[nodiscard]] float progresoRecargaSprint() const noexcept {
+        if (cooldownSprint <= 0.0f || temporizadorCooldownSprint <= 0.0f) {
+            return 1.0f;
+        }
+        return std::clamp(1.0f - (temporizadorCooldownSprint / cooldownSprint), 0.0f, 1.0f);
+    }
+
+    // Activa el impulso Sprint hacia la direccion en que apunta la nave (tecla Shift).
+    bool activarSprint(SistemaEntidades& sim) noexcept {
+        if (!sim.nave.estaViva() || !sprintListo()) {
+            return false;
+        }
+        const ShipOrientation orient = ShipOrientation::fromYawPitch(sim.nave.yaw, sim.nave.pitch);
+        direccionSprint = orient.forward;
+        tiempoSprintRestante = duracionSprint;
+        temporizadorCooldownSprint = cooldownSprint;
+        sim.nave.ultimaDireccionEmpuje = direccionSprint;
+        sim.nave.velocidad = direccionSprint * sim.nave.velocidadMaxima;
+        sim.nave.tiempoInvulnerable = std::max(sim.nave.tiempoInvulnerable, duracionSprint);
+        sprintActivoEsteFrame = true;
+        return true;
+    }
+
     void mostrarAviso(const char* mensaje, float duracion = 3.5f) noexcept {
         textoAviso = mensaje;
         tiempoAvisoRestante = duracion;
@@ -378,12 +524,37 @@ public:
             });
         }
         pool.push_back({TipoMejoraExt::Defensa, "DEFENSA +2.5%", "-2.5% DANO RECIBIDO"});
+        pool.push_back({TipoMejoraExt::VelocidadNave, "VELOCIDAD +15%", "+15% VELOCIDAD Y EMPUJE"});
+        if (cooldownSprint > kCooldownSprintMinimo + 0.01f) {
+            pool.push_back({TipoMejoraExt::RecargaSprint, "SPRINT RECARGA", "-0.5S RECARGA DE SPRINT"});
+        }
+        if (distanciaSprint < kDistanciaSprintMaxima - 0.5f) {
+            pool.push_back({TipoMejoraExt::DistanciaSprint, "SPRINT ALCANCE", "+25% DISTANCIA DE SPRINT"});
+        }
 
-        std::shuffle(pool.begin(), pool.end(), rng_);
+        const auto prevTipos = tiposOpcionesActuales;
+        for (int intento = 0; intento < 6; ++intento) {
+            std::shuffle(pool.begin(), pool.end(), rng_);
+            if (pool.size() < 3 ||
+                pool[0].tipo != prevTipos[0] ||
+                pool[1].tipo != prevTipos[1] ||
+                pool[2].tipo != prevTipos[2])
+            {
+                break;
+            }
+        }
         for (std::size_t i = 0; i < 3 && i < pool.size(); ++i) {
             tiposOpcionesActuales[i] = pool[i].tipo;
             sim.opcionesMejoraActuales[i] = TarjetaMejora{TipoMejora::Dano, pool[i].titulo, pool[i].descripcion};
         }
+    }
+
+    // Cambia las 3 tarjetas actuales por unas nuevas aplicando una penalizacion acumulativa
+    // de -10 XP para el inicio del siguiente nivel.
+    void hacerShuffleTarjetas(SistemaEntidades& sim) {
+        rollsEnSeleccionActual += 1;
+        penalizacionXPShuffleAcumulada += 10.0f;
+        generarOpcionesMejoraPropias(sim);
     }
 
     // Aplica la tarjeta seleccionada en [1..3], descuenta 1 de la cola y prepara la siguiente
@@ -443,7 +614,24 @@ public:
             case TipoMejoraExt::Defensa:
                 sim.nave.defensa = std::min(0.75f, sim.nave.defensa + 0.025f);
                 break;
+            case TipoMejoraExt::VelocidadNave:
+                sim.nave.velocidadMaxima = std::min(48.0f, sim.nave.velocidadMaxima * 1.15f);
+                sim.nave.aceleracionEmpuje = std::min(75.0f, sim.nave.aceleracionEmpuje * 1.15f);
+                break;
+            case TipoMejoraExt::RecargaSprint:
+                cooldownSprint = std::max(kCooldownSprintMinimo, cooldownSprint - 0.50f);
+                break;
+            case TipoMejoraExt::DistanciaSprint:
+                distanciaSprint = std::min(kDistanciaSprintMaxima, distanciaSprint * 1.25f);
+                break;
         }
+
+        // Aplicar penalizacion acumulativa de shuffles (-10 XP por roll) al comenzar el nivel siguiente
+        if (penalizacionXPShuffleAcumulada > 0.0f) {
+            sim.xpActual -= penalizacionXPShuffleAcumulada;
+            penalizacionXPShuffleAcumulada = 0.0f;
+        }
+        rollsEnSeleccionActual = 0;
 
         if (mejorasEnCola > 0) {
             mejorasEnCola -= 1;
@@ -484,7 +672,8 @@ public:
             encolarMejoras(sim, subidos);
         }
 
-        // 2. Actualizar balizas de mejora (incluye +100 XP y +200 XP raro) y atraer orbes XP (-40%)
+        // 2. Actualizar balizas de mejora, atraer orbes XP y aplicar impulso Sprint activo
+        actualizarSprint(sim, dt);
         actualizarBalizas(sim, dt);
         actualizarAtraccionXP(sim, dt);
 
@@ -527,7 +716,11 @@ public:
         // 10. Verificar interaccion manual con el agujero de gusano
         if (agujero.activo && checkSphereSphere(sim.nave.esferaColision(), agujero.esferaColision())) {
             if (sectorActual < config.totalSectores) {
-                avanzarSiguienteSector(sim);
+                // Entrar en pantalla de fin de escenario; el avance real ocurre al pulsar Continuar
+                transicionSectorPendiente = true;
+                sectorCompletado = sectorActual;
+                statsUltimoSector = statsSectorActual;
+                agujero.activo = false;
             } else {
                 if (!jefe.invocado) {
                     invocarJefeFinal(sim);
@@ -537,6 +730,83 @@ public:
                 }
             }
         }
+    }
+
+    // Confirmado por el jugador desde la pantalla de fin de escenario (boton Continuar).
+    void confirmarSiguienteSector(SistemaEntidades& sim) {
+        if (!transicionSectorPendiente) {
+            return;
+        }
+        transicionSectorPendiente = false;
+        statsSectorActual.reiniciar();
+        avanzarSiguienteSector(sim);
+    }
+
+    // Captura estado antes de sim.actualizarMundo(dt) para contabilizar bajas por tipo y dano real.
+    [[nodiscard]] SnapshotMundo capturarSnapshotMundo(const SistemaEntidades& sim) const {
+        SnapshotMundo snap{};
+        snap.posAsteroides.reserve(sim.asteroides.size());
+        for (const auto& a : sim.asteroides) {
+            if (!a.activo) continue;
+            snap.posAsteroides.push_back(a.posicion);
+            snap.sumaVidaAsteroides += std::max(0.0f, a.vida);
+        }
+
+        snap.posEnemigos.reserve(sim.enemigos.size());
+        for (const auto& e : sim.enemigos) {
+            if (!e.activo) continue;
+            snap.posEnemigos.push_back(e.posicion);
+            snap.sumaVidaEnemigos += std::max(0.0f, e.vida);
+            const TipoEnemigo t = clasificarEnemigo(e);
+            if (t == TipoEnemigo::Monstruo) ++snap.monstruos;
+            else if (t == TipoEnemigo::NaveAlien) ++snap.naves;
+            else ++snap.aliens;
+        }
+        return snap;
+    }
+
+    // Compara tras sim.actualizarMundo(dt) para registrar explosiones, balizas y estadisticas exactas.
+    void procesarSnapshotPostMundo(const SnapshotMundo& antes, const SistemaEntidades& sim) {
+        int aliensDespues = 0, navesDespues = 0, monstruosDespues = 0;
+        float vidaAstDespues = 0.0f, vidaEneDespues = 0.0f;
+
+        for (const auto& a : sim.asteroides) {
+            if (!a.activo) continue;
+            vidaAstDespues += std::max(0.0f, a.vida);
+        }
+        for (const auto& e : sim.enemigos) {
+            if (!e.activo) continue;
+            vidaEneDespues += std::max(0.0f, e.vida);
+            const TipoEnemigo t = clasificarEnemigo(e);
+            if (t == TipoEnemigo::Monstruo) ++monstruosDespues;
+            else if (t == TipoEnemigo::NaveAlien) ++navesDespues;
+            else ++aliensDespues;
+        }
+
+        const float danoAst = std::max(0.0f, antes.sumaVidaAsteroides - vidaAstDespues);
+        const float danoEne = std::max(0.0f, antes.sumaVidaEnemigos - vidaEneDespues);
+        const float danoTotal = danoAst + danoEne;
+        statsSectorActual.danoTotalInfligido += danoTotal;
+        statsPartida.danoTotalInfligido += danoTotal;
+
+        const int bajaAst = std::max(0, static_cast<int>(antes.posAsteroides.size()) - static_cast<int>(sim.asteroides.size()));
+        const int bajaAliens = std::max(0, antes.aliens - aliensDespues);
+        const int bajaNaves = std::max(0, antes.naves - navesDespues);
+        const int bajaMonstruos = std::max(0, antes.monstruos - monstruosDespues);
+
+        statsSectorActual.asteroidesDestruidos += bajaAst;
+        statsSectorActual.aliensDestruidos += bajaAliens;
+        statsSectorActual.navesDestruidas += bajaNaves;
+        statsSectorActual.monstruosDestruidos += bajaMonstruos;
+
+        statsPartida.asteroidesDestruidos += bajaAst;
+        statsPartida.aliensDestruidos += bajaAliens;
+        statsPartida.navesDestruidas += bajaNaves;
+        statsPartida.monstruosDestruidos += bajaMonstruos;
+
+        registrarExplosionesDesdeDiff(
+            antes.posAsteroides, sim.asteroides.size(),
+            antes.posEnemigos, sim.enemigos.size());
     }
 
     // Registra explosiones visuales y posible drop de baliza al destruirse asteroides o enemigos.
@@ -793,8 +1063,22 @@ private:
                 if (checkSphereSphere(m.esferaColision(), e.esferaColision())) {
                     m.activo = false;
                     impacto = true;
+                    const float danoEfectivo = std::min(std::max(0.0f, e.vida), m.dano);
+                    statsSectorActual.danoTotalInfligido += danoEfectivo;
+                    statsPartida.danoTotalInfligido += danoEfectivo;
                     e.vida -= m.dano;
                     if (e.vida <= 0.0f) {
+                        const TipoEnemigo tipoE = clasificarEnemigo(e);
+                        if (tipoE == TipoEnemigo::Monstruo) {
+                            statsSectorActual.monstruosDestruidos += 1;
+                            statsPartida.monstruosDestruidos += 1;
+                        } else if (tipoE == TipoEnemigo::NaveAlien) {
+                            statsSectorActual.navesDestruidas += 1;
+                            statsPartida.navesDestruidas += 1;
+                        } else {
+                            statsSectorActual.aliensDestruidos += 1;
+                            statsPartida.aliensDestruidos += 1;
+                        }
                         e.activo = false;
                         sim.puntaje += e.puntos;
                         explosiones.push_back(EfectoExplosion{e.posicion, 4.2f, 0.45f});
@@ -814,8 +1098,13 @@ private:
                 if (!a.activo) continue;
                 if (checkSphereSphere(m.esferaColision(), a.esferaColision())) {
                     m.activo = false;
+                    const float danoEfectivo = std::min(std::max(0.0f, a.vida), m.dano);
+                    statsSectorActual.danoTotalInfligido += danoEfectivo;
+                    statsPartida.danoTotalInfligido += danoEfectivo;
                     a.vida -= m.dano;
                     if (a.vida <= 0.0f) {
+                        statsSectorActual.asteroidesDestruidos += 1;
+                        statsPartida.asteroidesDestruidos += 1;
                         destruirAsteroideDesdeTeledirigido(sim, a);
                     }
                     break;
@@ -859,6 +1148,30 @@ private:
         orb.velocidad = Vec3{0.0f, 0.0f, 0.4f};
         orb.valorXP = a.xpOtorgada;
         sim.orbesXP.push_back(orb);
+    }
+
+    void actualizarSprint(SistemaEntidades& sim, float dt) noexcept {
+        sprintActivoEsteFrame = false;
+        if (temporizadorCooldownSprint > 0.0f) {
+            temporizadorCooldownSprint = std::max(0.0f, temporizadorCooldownSprint - dt);
+        }
+        if (tiempoSprintRestante <= 0.0f) {
+            return;
+        }
+
+        const float pasoDt = std::min(dt, tiempoSprintRestante);
+        tiempoSprintRestante = std::max(0.0f, tiempoSprintRestante - dt);
+
+        // Desplazamiento adicional sobre el avance normal para recorrer exactamente distanciaSprint
+        const float velocidadExtra = std::max(0.0f, (distanciaSprint / duracionSprint) - sim.nave.velocidadMaxima);
+        sim.nave.posicion = sim.nave.posicion + (direccionSprint * (velocidadExtra * pasoDt));
+
+        const float lim = std::max(1.0f, sim.limiteArena - sim.nave.radioColision);
+        sim.nave.posicion.x = std::clamp(sim.nave.posicion.x, -lim, lim);
+        sim.nave.posicion.y = std::clamp(sim.nave.posicion.y, -lim, lim);
+        sim.nave.posicion.z = std::clamp(sim.nave.posicion.z, -lim, lim);
+        sim.nave.velocidad = direccionSprint * sim.nave.velocidadMaxima;
+        sprintActivoEsteFrame = true;
     }
 
     void actualizarBalizas(SistemaEntidades& sim, float dt) {
@@ -1195,7 +1508,10 @@ private:
     }
 
     void danarJefe(SistemaEntidades& sim, float cantidad) {
-        if (!jefe.activo) return;
+        if (!jefe.activo || cantidad <= 0.0f) return;
+        const float danoEfectivo = std::min(std::max(0.0f, jefe.vida), cantidad);
+        statsSectorActual.danoTotalInfligido += danoEfectivo;
+        statsPartida.danoTotalInfligido += danoEfectivo;
         jefe.vida -= cantidad;
         if (jefe.vida <= 0.0f) {
             jefe.vida = 0.0f;
