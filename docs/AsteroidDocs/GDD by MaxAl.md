@@ -201,7 +201,63 @@ flowchart TB
 
 La delegación de responsabilidades, los entregables por integrante y el checklist de arranque se gestionan en [[Tablón de tareas by MaxAl|Tablón de tareas]].
 
+## 8. Correcciones al primer testeo
+
+Ajustes de jugabilidad, balance y presentación visual aplicados tras las primeras pruebas interactivas de la versión jugable mínima (`asteroids/main.cpp` y `asteroids/src/systems/progression.hpp`):
+
+- **Proyectiles del jugador y enemigos:**
+  - Velocidad de los proyectiles del jugador aumentada un **`+20%`** (`~57.6` u/s).
+  - Tiempo de recarga base reducido de `0.50 s` a **`0.35 s`** (`~2.85` proyectiles/s) para agilizar el combate inicial.
+  - Representación de los láseres del jugador mediante malla **cilíndrica 3D más ancha** (6 caras CCW, radio `0.28`, largo `5.4`; `0.34 × 6.2` en teledirigido) en lugar de líneas finas.
+  - Aumento visual del *billboard* de proyectiles enemigos (`3.6 × 3.6`) y del jefe (`5.4 × 5.4`).
+- **Escalonamiento progresivo de oleadas por sector (`3 min`):**
+  - `0 – 30 s`: únicamente asteroides.
+  - `30 – 60 s`: incorporación de **aliens** (ataque a distancia).
+  - `60 – 90 s`: incorporación de **naves alien** (ataque a distancia).
+  - `90 – 180 s` (segunda mitad) y sobretiempo: incorporación de **monstruos** cuerpo a cuerpo con doble daño.
+- **Calibración de vida y dificultad temporal:**
+  - Reducción de **`-35%`** en la vida base de todas las entidades (asteroides: `25.0` grande / `16.0` mediano / `9.1` pequeño; enemigos: `20.8` alien / `27.3` nave alien / `35.75` monstruo; jefe final: `3900 HP`).
+  - Escalado continuo de vida de **`+10%` cada `25 s`** transcurridos (`factorVidaTiempo`), acumulable con el sobretiempo al permanecer en el sector tras abrirse el agujero de gusano.
+- **Recolección de objetos (orbes de XP y balizas):**
+  - **Orbes de XP:** atracción continua hacia la nave del jugador con velocidad creciente al acercarse (`2.2` u/s a larga distancia hasta `~17.3` u/s de cerca, siempre inferior a la velocidad máxima de la nave de `24.0` u/s) y radio de recogida ampliado (`2.2`).
+  - **Baliza de mejora:** incremento del *hitbox* (`radio = 5.2`) para facilitar su recolección en movimiento 3D.
+- **Ambientación visual:**
+  - Fondo espacial oscurecido a un azul noche más profundo (`RGB(2, 4, 10)`) y rejilla de referencia más sutil (`RGB(16, 42, 78)`) para mejorar el contraste de la nave, los proyectiles y los *sprites* 2D.
+
+## 9. Audio (OST y SFX) y Correcciones al segundo testeo
+
+Ajustes incorporados tras la integración de audio y las pruebas sucesivas de jugabilidad (`asteroids/main.cpp`, `asteroids/src/systems/progression.hpp`, `asteroids/src/core/music_player.hpp/.cpp`):
+
+### 9.1. Sistema de Audio (OST y SFX)
+- **Efectos de sonido (`asteroids/assets/audio/SFX/`):** 10 efectos `.wav` cargados mediante `ast::SistemaAudio` (`sfx_disparo`, `sfx_disparo_enemigo`, `sfx_explosion`, `sfx_dano`, `sfx_xp`, `sfx_nivel`, `sfx_mejora`, `sfx_portal`, `sfx_victoria`, `sfx_derrota`).
+- **Música en streaming (`ast::ReproductorOST` en `asteroids/src/core/music_player.hpp/.cpp`):**
+  - `Main Menu Version.wav`: bucle continuo en el menú principal.
+  - `Default_Sector Cero (16-Bit).wav`: bucle personalizado durante los sectores; al llegar a `2:28` (`148 s`) regresa a `0:13` (`13 s`). Al cruzar un **agujero de gusano** (o escapar en Victoria), transiciona suavemente (*crossfade* de `0.85 s`) hacia `2:28` para reproducir el cierre natural de la pista.
+  - `BossFight_Cinturón de Asteroides.wav`: entra con *crossfade* al invocar al jefe final y retorna suavemente a `Sector Cero` al derrotarlo.
+  - Atenuación automática (`35%`) durante `Pausa` y `SeleccionMejora`.
+
+### 9.2. Correcciones de balance y mecánicas (segundo testeo)
+- **Patrón progresivo de `+1 PROYECTIL` normal:** progresión exacta de `2 → 3 → 4 → 5 → 6 → 7` proyectiles (niveles `0..5`), alternando la adición al centro (`0.0` lateral) y a los flancos hasta un tope de 5 mejoras.
+- **Torreta teledirigida independiente y mejora de Alcance:**
+  - `AtaqueTeledirigido` desbloquea una torreta adicional aparte de los láseres normales (`34` u/s de velocidad base, cadencia `>= cooldownDisparo × 1.25` para mantenerse por debajo del disparo base).
+  - La mejora **`Alcance (+15%)`** amplía exclusivamente el **rango de detección de objetivos** de los teledirigidos (`52` u base × `1.15`) y se acumula incluso si aparece antes de desbloquear la torreta.
+  - Cada misil teledirigido fija un único objetivo; si este muere o desaparece, **no re-engancha** a otro y sigue recto con su última trayectoria.
+  - Nueva tarjeta **`+1 PROY. TELEDIR`** (hasta 5 misiles por ráfaga), restringida para **no aparecer** hasta haber desbloqueado la torreta teledirigida.
+  - La baliza de **Cadencia Rápida (`×2`)** afecta tanto al disparo normal como al teledirigido.
+- **Balizas de XP y cola de mejoras:**
+  - Las balizas de mejora pueden otorgar **`+100 XP`** o **`+200 XP`** (raro), además de reparación, cadencia rápida y sobrecarga de daño.
+  - Las subidas de nivel acumuladas se gestionan en **cola (`mejorasEnCola`)**, permitiendo elegir cada tarjeta de mejora una por una.
+- **Orbes de XP, cámara, proyectiles y escalado por sectores:**
+  - Velocidad de atracción de los **orbes de XP** reducida un **`-40%`** (`1.32` u/s lejos hasta `~10.37` u/s cerca) y escalado de XP otorgado de **`×1.25` en Sector 2** y **`×1.50` en Sector 3**.
+  - **Cámara** elevada (`pivotOffset.z = 5.6`, distancia `20.5`, `-11°`) para despejar la mira central sobre la nave.
+  - **Proyectiles enemigos** reducidos a `2.5 × 2.5` (`4.4 × 4.4` en el jefe).
+  - **Monstruo cuerpo a cuerpo:** calibrado con daño base `18` (`9.0 × 2`), retroceso tras impacto y gracia base de `0.45 s` para evitar *instakill*.
+  - **Sectores 2 y 3:** intervalos de oleadas reducidos a la mitad (`15 s` aliens / `30 s` naves / `45 s` monstruos) y mayor ratio de *spawn* (`8 / 14 / 18` enemigos máx.).
+  - **Jefe Final:** vida duplicada a **`7800 HP`**.
+
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:38:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-09 19:57:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-09 20:56:50 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-13 18:46:30 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 19:13:30 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-13 20:19:00 -05:00 -->

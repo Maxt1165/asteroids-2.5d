@@ -65,8 +65,8 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 ### Max — Arte (*Spritesheets*), Diseño de Balance, Progresión e Integración (`assets/`, `GDD`, `systems/`, `main.cpp`)
 - [x] **Arte (`asteroids/assets/`):** Crear *sprites* y *spritesheets* *pixel art* en PNG RGBA (tira horizontal): `alien1SpriteSheetIdle.png`, `naveSpriteSheetAlienIdle.png`, `monstruoSpriteSheetIdle.png`, `agujeroSpriteSheet.png`, `balizaMejora.png`, `explosion.png`, `proyectil.png` y `xp.png`, documentados en [[GDD by MaxAl]] con copia en `docs/AsteroidDocs/assets/sprites/`. *(Arte del jefe final pospuesto para después de la versión jugable mínima; los de 1 frame pueden pasar a spritesheet luego).*
 - [x] **Diseño (`docs/AsteroidDocs/GDD by MaxAl.md`):** Cerrar una tabla concreta con objetivos de los 3 sectores, lista de 4–6 tarjetas de mejora (con valores numéricos) y estadísticas base del jefe.
-- [ ] **C++ (`asteroids/src/systems/progression.hpp/.cpp`):** Implementar lógica de **3 sectores + sala de jefe** (objetivo de sector, aparición de agujero de gusano, transición y victoria), sistema de **XP / subida de nivel / tarjetas de mejora** y director de escalado de dificultad.
-- [ ] **C++ (`asteroids/main.cpp`):** Orquestar la escena principal integrando los 5 módulos (`core`, `math`, `geometry`, `render`, `systems`) y pruebas de extremo a extremo.
+- [x] **C++ (`asteroids/src/systems/progression.hpp`):** Implementar lógica de **3 sectores + sala de jefe** (objetivo de 3 min por sector, aparición de agujero de gusano, sobretiempo lineal, monstruo cuerpo a cuerpo con doble daño en la segunda mitad, balizas de mejora, jefe final y victoria) junto al director de escalado de dificultad.
+- [x] **C++ (`asteroids/main.cpp`):** Orquestar la escena principal integrando los 5 módulos (`core`, `math`, `geometry`, `render`, `systems`), `nave.obj`, asteroides procedurales y los 8 sprites PNG reales. *(Compilado y validado en pruebas headless; pendiente validación visual/gameplay interactiva en ventana).*
 
 ### Gabo — Física con Inercia Residual, Combate, Animación de *Spritesheets* y HUD (`systems/` — C++)
 - [x] **C++ (`asteroids/src/systems/physics.hpp` o `entities.hpp`):** Alinear la física 3D de la nave con el GDD: mantener **velocidad mínima residual > 0** y reemplazar `envolverEnArena` (*wrap-around*) por límite/rebote contra el `AABB` del sector usando `checkSphereAABB`.
@@ -93,3 +93,4 @@ La planificación técnica y las convenciones compartidas se rigen por [[GDD by 
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-09 20:52:42 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-10 20:50:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-12 14:24:30 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 18:56:30 -05:00 -->

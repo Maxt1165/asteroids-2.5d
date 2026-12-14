@@ -31,5 +31,18 @@ Registro de avance técnico del módulo de Geometría (`asteroids/src/geometry/`
 - **Equivalentes 2D:** En `asteroids/src/math/vec.hpp` existe `ast::Vec2`, pero no hay `Mat2`/`Mat3` ni funciones de transformación 2D equivalentes implementadas.
 - **Validación:** Compilación con CMake (`asteroids`) y ejecución de aserciones en `asteroids/main.cpp` verificando traslación, escala por eje/uniforme, rotaciones de $\pi/2$ rad sobre ejes canónicos y composición `T * Rz * S`.
 
+## 2026-12-13 — Integración del MVP jugable, progresión, spritesheets y audio OST/SFX
+
+- **Archivos creados/actualizados:**
+  - `asteroids/src/systems/progression.hpp` (`ast::DirectorProgresion`, `ast::JefeFinal`, `ast::AgujeroGusano`, `ast::BalizaMejora`, `ast::ProyectilTeledirigido`).
+  - `asteroids/src/core/music_player.hpp`, `asteroids/src/core/music_player.cpp` (`ast::ReproductorOST` aislado en `ast_music` mediante PIMPL/RAII).
+  - `asteroids/main.cpp` y `asteroids/CMakeLists.txt`.
+  - Activos en `asteroids/assets/` (8 *sprites*/*spritesheets* PNG + `.ase`, 10 SFX en `audio/SFX/` y 3 pistas OST en `audio/OST/`), con copia histórica de *sprites* en `docs/AsteroidDocs/assets/sprites/`.
+- **Resumen de integración:**
+  - Orquestación completa en `asteroids/main.cpp` de los 5 módulos (`core`, `math`, `geometry`, `render`, `systems`), incluyendo `nave.obj`, asteroides procedurales, malla cilíndrica 3D para láseres, *frustum culling*, barreras `AABB`, *billboards* animados, HUD 2D, cola de mejoras y estados `Menu`, `Jugando`, `Pausa`, `SeleccionMejora`, `Victoria` y `Derrota`.
+  - Flujo de 3 sectores (`3 min` c/u), oleadas escalonadas, balizas aleatorias (incluyendo `+100`/`+200 XP`), torreta teledirigida independiente, jefe final (`7800 HP`) y sistema de audio con *loop* personalizado `2:28 → 0:13` y *crossfade* al *outro* en `Sector Cero`.
+- **Validación:** Compilación completa con CMake en Linux y pruebas automatizadas de carga real de `nave.obj`, los 8 PNG, oleadas, teledirigidos, cola de mejoras, atracción de XP y ciclo completo hasta `Victoria`, además de pruebas interactivas en ventana (`./build/asteroids`).
+
 <!-- Responsable: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-22 18:45:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-11-23 11:40:00 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-13 20:19:00 -05:00 -->

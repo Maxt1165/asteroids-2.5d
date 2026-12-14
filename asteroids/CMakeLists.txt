@@ -19,6 +19,14 @@ endif()
 
 add_subdirectory(src/core)
 
+add_library(ast_music STATIC
+    src/core/music_player.cpp
+)
+target_compile_features(ast_music PUBLIC cxx_std_20)
+set_target_properties(ast_music PROPERTIES CXX_EXTENSIONS OFF)
+target_include_directories(ast_music PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(ast_music PRIVATE raylib)
+
 add_library(ast_geometry STATIC
     src/geometry/AsteroidGenerator.cpp
     src/geometry/ObjExporter.cpp
@@ -45,7 +53,7 @@ add_executable(asteroids main.cpp)
 target_compile_features(asteroids PRIVATE cxx_std_20)
 set_target_properties(asteroids PROPERTIES CXX_EXTENSIONS OFF)
 target_include_directories(asteroids PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(asteroids PRIVATE ast_core ast_geometry ast_render ast_systems)
+target_link_libraries(asteroids PRIVATE ast_core ast_music ast_geometry ast_render ast_systems)
 
 if(MINGW)
     target_link_options(asteroids PRIVATE -static)
