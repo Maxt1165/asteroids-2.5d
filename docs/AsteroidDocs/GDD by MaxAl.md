@@ -151,6 +151,20 @@ Activos exportados en PNG RGBA de 8 bits (archivos fuente `.ase` y `.png` en `as
 | **Proyectil** | `asteroids/assets/proyectil.png` | `16 × 16` | `16 × 16` × `1` | ![[assets/sprites/proyectil.png]] |
 | **Orbe de XP** | `asteroids/assets/xp.png` | `16 × 16` | `16 × 16` × `1` | ![[assets/sprites/xp.png]] |
 
+#### Iconos de tarjetas de mejora (`iconos.ase`)
+
+| Categoría | Activo en `asteroids/assets/` | Dimensiones PNG | Frame × Cantidad | Registro visual |
+| :--- | :--- | :---: | :---: | :--- |
+| **Daño y Crítico (Rojo)** | `asteroids/assets/diana.png` | `32 × 32` | `32 × 32` × `1` | ![[assets/sprites/diana.png]] |
+| **Teledirigidos y Alcance (Verde)** | `asteroids/assets/dirigido.png` | `32 × 32` | `32 × 32` × `1` | ![[assets/sprites/dirigido.png]] |
+| **HP y Regeneración (Rosa)** | `asteroids/assets/hp.png` | `32 × 32` | `32 × 32` × `1` | ![[assets/sprites/hp.png]] |
+| **Cadencia y Proyectiles (Amarillo)** | `asteroids/assets/proyectiles.png` | `32 × 32` | `32 × 32` × `1` | ![[assets/sprites/proyectiles.png]] |
+| **Velocidad, Evasión, Sprint y Defensa (Celeste)** | `asteroids/assets/mejorasNave.png` | `32 × 32` | `32 × 32` × `1` | ![[assets/sprites/mejorasNave.png]] |
+
+Referencia de creación de *pixel art* (`alien1.ase` en LibreSprite):
+
+![[SpriteAlienLibreSprite.png|500]]
+
 ## 5. Pipeline del Motor Gráfico
 
 ```mermaid
@@ -284,3 +298,4 @@ Actualizaciones de presentación, jugabilidad, audio y ambientación implementad
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (High) | Fecha: 2026-12-13 19:13:30 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-13 20:19:00 -05:00 -->
 <!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Hydrogen (Medium) | Fecha: 2026-12-14 01:32:00 -05:00 -->
+<!-- Aporte: MaxAl | Agente: Antigravity | Modelo: Gemini 4 Neon (Medium) | Fecha: 2026-12-14 13:22:56 -05:00 -->
